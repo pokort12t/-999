@@ -1,0 +1,16 @@
+{
+  "name": "revenor-strategy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REVENOR medieval strategy Telegram Mini App",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
