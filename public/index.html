@@ -2,6 +2,48 @@
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171b20"><title>REVENOR — Королі та Лорди</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#171b20;--panel:#242c32;--line:#48545a;--gold:#d7b16b;--text:#f2ead9;--muted:#b5b9b5;font-family:Georgia,serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#35413d,#171b20 65%);color:var(--text)}button,input{font:inherit}.wrap{max-width:850px;margin:auto;padding:16px 13px calc(25px + env(safe-area-inset-bottom))}.top{display:flex;justify-content:space-between;align-items:center}.logo{font-size:27px;letter-spacing:4px;color:var(--gold);font-weight:bold}.tag{font:11px system-ui;color:var(--muted);letter-spacing:1px}.pill{border:1px solid var(--line);border-radius:20px;padding:7px 10px;font:11px system-ui;color:var(--muted)}.hero{margin:16px 0;padding:20px 12px;text-align:center;border:1px solid #65563b;border-radius:15px;background:linear-gradient(140deg,#353b32,#22282b)}h1{margin:0 0 7px;color:var(--gold);font-size:30px}.hero p{margin:0;color:#d4cbb9;font:13px/1.5 system-ui}.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tab{flex:1;min-width:max-content;padding:10px;border:1px solid var(--line);border-radius:9px;background:#222a30;color:var(--text)}.tab.active{border-color:var(--gold);color:var(--gold)}.title{margin:18px 2px 9px;color:var(--gold);font-size:19px}.mapbox,.panel{border:1px solid var(--line);border-radius:13px;background:#222a30;overflow:hidden}.map{width:100%;display:block;background:#263f46}.land{fill:#71805e;stroke:#d7c69a;stroke-width:2;cursor:pointer}.land:nth-of-type(3n){fill:#8b805e}.land.owned{fill:#9b6041}.land.selected{stroke:#fff1bd;stroke-width:5;filter:brightness(1.25)}.mapnote,.muted{font:12px/1.5 system-ui;color:var(--muted);padding:9px 12px}.panel{padding:14px;margin-top:12px}.panel h2{margin:0 0 8px;color:var(--gold);font-size:20px}.field{width:100%;padding:12px;margin:9px 0;border:1px solid var(--line);border-radius:9px;background:#151a1e;color:var(--text);font:16px system-ui}.btn{width:100%;padding:13px;border:0;border-radius:9px;background:linear-gradient(#e3c27f,#b68a45);color:#241b10;font-weight:bold}.btn:disabled{opacity:.45}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#182025;border:1px solid var(--line);border-radius:9px;padding:10px 5px;text-align:center;font:11px system-ui;color:var(--muted)}.stat b{display:block;color:var(--gold);font-size:16px}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.build{padding:12px;background:#192126;border:1px solid var(--line);border-radius:10px}.build b{display:block;color:var(--gold);margin-bottom:5px}.build small{display:block;color:var(--muted);font:11px/1.5 system-ui;margin-bottom:9px}.build button{width:100%;padding:9px;border:1px solid #8b754e;border-radius:7px;background:#393326;color:#f3dfb4}.event{padding:9px 0;border-bottom:1px solid var(--line);font:12px/1.5 system-ui}.hide{display:none}.notice{text-align:center;color:var(--muted);font:10px system-ui;margin:16px 0}@media(min-width:650px){.wrap{padding-top:25px}.grid{grid-template-columns:repeat(6,1fr)}}
+
+/* Medieval kingdom visual theme */
+:root{color-scheme:dark;--bg:#17100c;--panel:#2b1c13;--line:#8d6b3e;--gold:#e0bd78;--text:#f3e4c2;--muted:#c7b18d}
+body{background:radial-gradient(ellipse at 50% -15%,#594027 0,#281a12 42%,#120d09 100%);background-attachment:fixed;color:var(--text)}
+.wrap{max-width:900px}
+.top{padding:10px 4px 14px;border-bottom:1px solid #8d6b3e;position:relative}
+.logo{font-variant:small-caps;letter-spacing:6px;font-size:32px;text-shadow:0 2px 0 #120b06,0 0 18px #bd8b45}
+.tag{letter-spacing:3px;color:#d6bd91}
+.pill{border:1px solid #b18a50;border-radius:4px;background:#21150e;color:#e5c98f}
+.hero{position:relative;margin:18px 0;padding:27px 16px;text-align:center;border:3px double #b18a50;border-radius:4px;background:linear-gradient(135deg,rgba(83,55,31,.96),rgba(35,24,16,.97)),repeating-linear-gradient(45deg,#fff1 0 1px,transparent 1px 5px);box-shadow:inset 0 0 30px #120b08,0 8px 22px #08050399}
+.hero:before,.hero:after{content:"✦";position:absolute;color:#e0bd78;font-size:20px;top:8px}.hero:before{left:12px}.hero:after{right:12px}
+h1,.title,.panel h2{font-variant:small-caps;letter-spacing:1px;text-shadow:0 1px 0 #160d07}
+h1{color:#f0d08e;font-size:31px}
+.hero p{color:#e3d0ad}
+.tabs{gap:6px;border-bottom:1px solid #8d6b3e;padding-bottom:9px}
+.tab{border:1px solid #8d6b3e;border-radius:3px;background:linear-gradient(#49301d,#26180f);color:#ead6b1;box-shadow:inset 0 1px #ffffff18}
+.tab.active{background:linear-gradient(#9b7138,#63421f);border-color:#f0d08e;color:#fff0c8}
+.title{color:#e4c17e}
+.mapbox,.panel{border:3px double #987344;border-radius:4px;background:linear-gradient(145deg,#392718,#24170f);box-shadow:inset 0 0 22px #100905,0 5px 14px #08050380}
+.map{background:#183c43}
+.map rect{fill:#183c43}
+.land{fill:#9b8756;stroke:#e1c58e;stroke-width:2.5;filter:drop-shadow(1px 2px 1px #090705);transition:fill .15s,filter .15s}
+.land:nth-of-type(3n){fill:#b19a67}
+.land.owned{fill:#9a5038}
+.land.selected{stroke:#fff0bd;stroke-width:5;filter:brightness(1.35) drop-shadow(0 0 5px #f4d48c)}
+.mapnote,.muted{color:#cdb995}
+.panel{padding:16px}
+.panel h2{color:#edcc8b}
+.field{border:1px solid #987344;border-radius:3px;background:#1b120c;color:#f5e8cf}
+.field:focus{outline:2px solid #d6ad69}
+.btn{border:1px solid #f0d08e;border-radius:3px;background:linear-gradient(#e7c783,#a87532 55%,#71471f);color:#251508;text-shadow:0 1px #fff5d7;font-family:Georgia,serif;box-shadow:inset 0 1px #fff8d9,0 3px 0 #120b06;font-variant:small-caps;font-size:17px}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #120b06}
+.stat{background:linear-gradient(#382719,#20150e);border:1px solid #795a34;border-radius:3px;color:#d2bd98}
+.stat b{color:#edc77e}
+.build{background:linear-gradient(145deg,#3b291a,#21150e);border:1px solid #8b673b;border-radius:3px;box-shadow:inset 0 0 12px #100905}
+.build b{color:#e8c581;font-family:Georgia,serif;font-variant:small-caps;font-size:16px}
+.build small{color:#cdb995}
+.build button{border:1px solid #9e7946;border-radius:3px;background:linear-gradient(#5b4026,#302014);color:#f1d7a5;font-family:Georgia,serif}
+.build button:disabled{opacity:.4}
+.event{border-bottom:1px solid #6d5030;color:#e3d0ad}
+.notice{color:#a9906b}
+@media(min-width:650px){.hero{padding:36px}.logo{font-size:38px}}
 </style></head><body><main class="wrap">
 <header class="top"><div><div class="logo">REVENOR</div><div class="tag">КОРОЛІ ТА ЛОРДИ</div></div><div class="pill" id="status">ПІДКЛЮЧЕННЯ…</div></header>
 <section class="hero"><h1>Створи власне королівство</h1><p>Засновуй державу, розвивай землі та змагайся за владу у спільному середньовічному світі.</p></section>
