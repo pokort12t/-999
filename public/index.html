@@ -56,11 +56,27 @@ h1{color:#f0d08e;font-size:31px}
 .compass circle{fill:#24190f;stroke:#d7b16b;stroke-width:1.5}
 .compass path{fill:#e5c47f}
 .compass text{fill:#f3e4c2;font:bold 10px Georgia,serif;text-anchor:middle}
+
+.mapbox{touch-action:none;position:relative}
+.map{touch-action:none;cursor:grab;user-select:none}
+.map.dragging{cursor:grabbing}
+.city-markers{cursor:pointer}
+.city-marker circle{fill:#24170e;stroke:#f0d08e;stroke-width:2}
+.city-marker text{fill:#f6d995;stroke:#382312;stroke-width:.6;paint-order:stroke;font-size:12px;text-anchor:middle;pointer-events:none}
+.city-marker:hover circle,.city-marker.active circle{fill:#a46c2d;stroke:#fff0bd;stroke-width:3}
+.map-controls{display:flex;align-items:center;gap:7px;padding:9px;background:#21150e;border-top:1px solid #8d6b3e}
+.map-controls button{width:38px;height:34px;border:1px solid #a27b46;border-radius:3px;background:linear-gradient(#5b4026,#302014);color:#f1d7a5;font-size:20px}
+.map-controls span{font:10px/1.35 system-ui;color:#cdb995;flex:1}
+.city-info h2{margin-bottom:6px}
+.city-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.city-stat{padding:12px;border:1px solid #795a34;background:#21150e;text-align:center}
+.city-stat b{display:block;color:#edc77e;font-size:21px}
+@media(max-width:420px){.map-controls span{font-size:9px}}
 </style></head><body><main class="wrap">
 <header class="top"><div><div class="logo">REVENOR</div><div class="tag">КОРОЛІ ТА ЛОРДИ</div></div><div class="pill" id="status">ПІДКЛЮЧЕННЯ…</div></header>
 <section class="hero"><h1>Створи власне королівство</h1><p>Засновуй державу, розвивай землі та змагайся за владу у спільному середньовічному світі.</p></section>
 <nav class="tabs"><button class="tab active" data-tab="world">Мапа світу</button><button class="tab" data-tab="realm">Моя держава</button><button class="tab" data-tab="chronicle">Літопис</button></nav>
-<section id="world"><div class="title">Відомі землі</div><div class="mapbox"><svg class="map" viewBox="0 0 600 365" aria-label="Мапа регіонів"><rect width="600" height="365" fill="#263f46"/><g id="mapregions">
+<section id="world"><div class="title">Відомі землі</div><div class="mapbox"><svg class="map" id="worldMap" viewBox="0 0 600 365" aria-label="Мапа регіонів"><rect width="600" height="365" fill="#263f46"/><g id="mapregions">
 <path class="land" data-id="vald" d="M65 65 130 38 174 67 163 120 105 133 60 106Z"/><path class="land" data-id="elm" d="M174 67 235 48 267 91 244 141 163 120Z"/><path class="land" data-id="rav" d="M267 91 330 59 375 94 350 148 286 154 244 141Z"/><path class="land" data-id="nord" d="M375 94 432 63 488 95 466 147 405 161 350 148Z"/><path class="land" data-id="grey" d="M60 106 105 133 163 120 180 181 132 216 70 195 38 150Z"/><path class="land" data-id="lorn" d="M163 120 244 141 286 154 270 211 210 234 180 181Z"/><path class="land" data-id="crown" d="M286 154 350 148 405 161 393 219 326 240 270 211Z"/><path class="land" data-id="arden" d="M405 161 466 147 523 178 500 229 438 244 393 219Z"/><path class="land" data-id="south" d="M132 216 180 181 210 234 196 285 135 303 91 263Z"/><path class="land" data-id="sea" d="M210 234 270 211 326 240 314 295 250 316 196 285Z"/><path class="land" data-id="tarn" d="M326 240 393 219 438 244 421 300 354 320 314 295Z"/><path class="land" data-id="east" d="M438 244 500 229 550 260 525 310 461 323 421 300Z"/></g>
 <g class="map-decor" pointer-events="none">
 <path class="river" d="M117 48 C145 95 125 123 190 158 S260 201 250 245 S300 292 337 322"/>
@@ -75,7 +91,23 @@ h1{color:#f0d08e;font-size:31px}
 </g>
 <g class="compass"><circle cx="565" cy="40" r="19"/><path d="M565 24l-6 17 6-4 6 4z"/><text x="565" y="17">N</text></g>
 </g>
+<g class="city-markers">
+<g class="city-marker" data-city="vald" tabindex="0"><circle cx="117" cy="88" r="8"/><text x="117" y="91">♜</text></g>
+<g class="city-marker" data-city="elm" tabindex="0"><circle cx="212" cy="103" r="8"/><text x="212" y="106">♜</text></g>
+<g class="city-marker" data-city="rav" tabindex="0"><circle cx="310" cy="126" r="8"/><text x="310" y="129">♜</text></g>
+<g class="city-marker" data-city="nord" tabindex="0"><circle cx="430" cy="125" r="8"/><text x="430" y="128">♜</text></g>
+<g class="city-marker" data-city="grey" tabindex="0"><circle cx="105" cy="188" r="8"/><text x="105" y="191">♜</text></g>
+<g class="city-marker" data-city="lorn" tabindex="0"><circle cx="230" cy="190" r="8"/><text x="230" y="193">♜</text></g>
+<g class="city-marker" data-city="crown" tabindex="0"><circle cx="350" cy="197" r="8"/><text x="350" y="200">♜</text></g>
+<g class="city-marker" data-city="arden" tabindex="0"><circle cx="463" cy="204" r="8"/><text x="463" y="207">♜</text></g>
+<g class="city-marker" data-city="south" tabindex="0"><circle cx="161" cy="263" r="8"/><text x="161" y="266">♜</text></g>
+<g class="city-marker" data-city="sea" tabindex="0"><circle cx="271" cy="265" r="8"/><text x="271" y="268">♜</text></g>
+<g class="city-marker" data-city="tarn" tabindex="0"><circle cx="373" cy="278" r="8"/><text x="373" y="281">♜</text></g>
+<g class="city-marker" data-city="east" tabindex="0"><circle cx="478" cy="286" r="8"/><text x="478" y="289">♜</text></g>
+</g>
 <text x="300" y="350" text-anchor="middle" fill="#b8c7c3" font-size="12" letter-spacing="3">ЗАХІДНЕ МОРЕ</text></svg><div class="mapnote">Натисни на регіон, щоб переглянути його.</div></div>
+<div class="map-controls"><button id="zoomOut" aria-label="Віддалити">−</button><button id="zoomReset">⟲</button><button id="zoomIn" aria-label="Наблизити">+</button><span>Масштаб: прокручуй або розтягуй двома пальцями, перетягуй карту одним пальцем</span></div>
+<div class="panel city-info" id="cityPanel"><h2>🏰 Міста та столиці</h2><p class="muted">Натисни на значок замку на карті, щоб переглянути населення міста.</p></div>
 <div class="panel"><h2 id="regionTitle">Обери регіон</h2><div class="muted" id="regionDesc">Вибери вільну землю для заснування держави.</div><div id="foundForm" class="hide"><input id="kingdomName" class="field" maxlength="24" placeholder="Назва твоєї держави"><button id="found" class="btn" disabled>👑 Заснувати державу</button></div></div></section>
 <section id="realm" class="hide"><div class="title">Моя держава</div><div class="panel" id="realmPanel"><h2>Ти ще не маєш держави</h2><p class="muted">Спочатку обери вільний регіон на мапі світу.</p></div><div class="title">Будівництво</div><div class="cards">
 <div class="build"><b>🌾 Ферма</b><small>Вартість: 40 деревини, 10 каменю. Збільшує виробництво їжі.</small><button data-build="farm">Побудувати</button></div>
@@ -94,6 +126,31 @@ async function refresh(){world=await api("/api/world");render()}
 function render(){if(!world)return;world.regions.forEach(r=>{const el=document.querySelector('[data-id="'+r.id+'"]');if(el)el.classList.toggle("owned",!!r.owner)});const mine=world.kingdoms.find(k=>k.playerId===me);if(mine){$("realmPanel").innerHTML="<h2>"+mine.flag+" "+escapeHtml(mine.name)+"</h2><p class='muted'>Столиця: "+escapeHtml(world.regions.find(r=>r.id===mine.capital)?.name||"—")+"</p><div class='grid'>"+Object.entries(mine.resources).map(([k,v])=>"<div class='stat'><b>"+v+"</b>"+names[k]+"</div>").join("")+"</div><p class=\"muted\">Армія: 🛡️ "+(mine.army?.infantry||0)+" піхотинців · 🐎 "+(mine.army?.cavalry||0)+" вершників</p>";$("infantryCount").textContent=mine.army?.infantry||0;$("cavalryCount").textContent=mine.army?.cavalry||0;document.querySelectorAll("[data-build],[data-recruit]").forEach(b=>b.disabled=false)}$("events").innerHTML=world.events.slice(0,25).map(e=>"<div class='event'>"+escapeHtml(e.text)+"</div>").join("")||"Подій поки немає."}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["world","realm","chronicle"].forEach(id=>$(id).classList.toggle("hide",id!==b.dataset.tab));if(b.dataset.tab==="realm")render()});
+
+const cityData=[
+{id:"vald",name:"Вальденград",region:"Вальден",population:4200,type:"Столиця",villages:7},
+{id:"elm",name:"Ельмар",region:"Ельмарк",population:3300,type:"Місто",villages:5},
+{id:"rav",name:"Равенгард",region:"Равенгард",population:5200,type:"Столиця",villages:9},
+{id:"nord",name:"Нордвік",region:"Нордвік",population:2800,type:"Місто",villages:4},
+{id:"grey",name:"Сіроград",region:"Сірі Землі",population:2400,type:"Місто",villages:3},
+{id:"lorn",name:"Лорн",region:"Лорнія",population:6300,type:"Столиця",villages:11},
+{id:"crown",name:"Королівський Град",region:"Коронні Долини",population:7700,type:"Королівська столиця",villages:14},
+{id:"arden",name:"Арденбург",region:"Арден",population:3800,type:"Місто",villages:6},
+{id:"south",name:"Південна Гавань",region:"Південний Берег",population:4900,type:"Портове місто",villages:8},
+{id:"sea",name:"Мореград",region:"Морська Марка",population:3100,type:"Портове місто",villages:5},
+{id:"tarn",name:"Тарн",region:"Тарнія",population:4500,type:"Столиця",villages:7},
+{id:"east",name:"Східний Замок",region:"Східні Межі",population:2200,type:"Прикордонне місто",villages:3}
+];
+function showCity(id){const c=cityData.find(x=>x.id===id);if(!c)return;document.querySelectorAll(".city-marker").forEach(m=>m.classList.toggle("active",m.dataset.city===id));$("cityPanel").innerHTML="<h2>🏰 "+c.name+"</h2><p class='muted'>"+c.type+" · Регіон: "+c.region+"</p><div class='city-stats'><div class='city-stat'><b>"+c.population.toLocaleString("uk-UA")+"</b>Мешканців</div><div class='city-stat'><b>"+c.villages+"</b>Навколишніх поселень</div></div><p class='muted'>Населення є ігровою статистикою міста. Обери інше поселення на мапі, щоб переглянути його.</p>";}
+document.querySelectorAll(".city-marker").forEach(m=>{m.addEventListener("click",e=>{e.stopPropagation();showCity(m.dataset.city)});m.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showCity(m.dataset.city)}})});
+const map=$("worldMap");let vb={x:0,y:0,w:600,h:365},pointers=new Map(),start=null;
+function applyView(){map.setAttribute("viewBox",vb.x+" "+vb.y+" "+vb.w+" "+vb.h)}
+function zoom(f,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2){const nw=Math.max(180,Math.min(600,vb.w*f)),nh=nw*365/600,ratio=nw/vb.w;vb={x:cx-(cx-vb.x)*ratio,y:cy-(cy-vb.y)*ratio,w:nw,h:nh};vb.x=Math.max(0,Math.min(600-vb.w,vb.x));vb.y=Math.max(0,Math.min(365-vb.h,vb.y));applyView()}
+$("zoomIn").onclick=()=>zoom(.8);$("zoomOut").onclick=()=>zoom(1.25);$("zoomReset").onclick=()=>{vb={x:0,y:0,w:600,h:365};applyView()};
+map.addEventListener("wheel",e=>{e.preventDefault();const pt=map.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(map.getScreenCTM().inverse());zoom(e.deltaY<0?.85:1.18,p.x,p.y)},{passive:false});
+map.addEventListener("pointerdown",e=>{if(e.target.closest(".city-marker"))return;map.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});start={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y}});
+map.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId)||!start)return;const rect=map.getBoundingClientRect(),dx=(e.clientX-start.x)*vb.w/rect.width,dy=(e.clientY-start.y)*vb.h/rect.height;vb.x=Math.max(0,Math.min(600-vb.w,start.vx-dx));vb.y=Math.max(0,Math.min(365-vb.h,start.vy-dy));applyView()});
+function stopPan(e){pointers.delete(e.pointerId);if(!pointers.size)start=null}map.addEventListener("pointerup",stopPan);map.addEventListener("pointercancel",stopPan);
 document.querySelectorAll(".land").forEach(el=>el.onclick=()=>{selected=world.regions.find(r=>r.id===el.dataset.id);document.querySelectorAll(".land").forEach(x=>x.classList.toggle("selected",x===el));$("regionTitle").textContent=selected.name;$("regionDesc").textContent=selected.owner?"Цей регіон уже належить іншій державі.":"Населення: "+selected.population.toLocaleString("uk-UA")+". Регіон вільний — його можна заснувати.";const mine=world.kingdoms.some(k=>k.playerId===me);$("foundForm").classList.toggle("hide",!!selected.owner||mine);$("found").disabled=true;$("kingdomName").value=""});
 $("kingdomName").oninput=()=>$("found").disabled=!$("kingdomName").value.trim();
 $("found").onclick=async()=>{try{const d=await api("/api/found",{method:"POST",body:JSON.stringify({regionId:selected.id,name:$("kingdomName").value,playerId:me,flag:"👑"})});world=d.world;render();$("foundForm").classList.add("hide");$("regionDesc").textContent="Державу засновано! Вітаємо, правителю.";if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("success")}catch(e){alert(e.message)}};
