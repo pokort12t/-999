@@ -186,7 +186,6 @@ $("backToMap").onclick=()=>{$("regionScreen").classList.add("hide");$("regionRea
 $("kingdomName").oninput=()=>$("found").disabled=$("kingdomName").value.trim().length<2;
 $("found").onclick=async()=>{try{const d=await api("/api/found",{method:"POST",body:JSON.stringify({serverId:selectedServer,regionId:selected.id,name:$("kingdomName").value,playerId:me})});world=d.world;$("regionScreen").classList.add("hide");render();if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");alert("Державу засновано!")}catch(e){alert(e.message)}};
 document.querySelectorAll("[data-server]").forEach(b=>b.onclick=async()=>{selectedServer=b.dataset.server;try{await refresh();document.body.classList.add("game-started");$("serverScreen").classList.add("hide")}catch(e){alert("Не вдалося відкрити сервер: "+e.message);selectedServer=null}});
-$("kingdomName").oninput=()=>$("found").disabled=!$("kingdomName").value.trim();
-$("found").onclick=async()=>{try{const d=await api("/api/found",{method:"POST",body:JSON.stringify({regionId:selected.id,name:$("kingdomName").value,playerId:me,flag:"👑"})});world=d.world;render();$("foundForm").classList.add("hide");$("regionDesc").textContent="Державу засновано! Вітаємо, правителю.";if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("success")}catch(e){alert(e.message)}};
+
 refresh().catch(e=>{document.getElementById("status").textContent="НЕМАЄ ЗВ'ЯЗКУ";alert("Не вдалося завантажити світ: "+e.message)});setInterval(()=>refresh().catch(()=>{}),10000);
 </script></body></html>
