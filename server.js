@@ -4,7 +4,7 @@ const defs=[["vald","Вальден",12000],["elm","Ельмарк",9500],["rav"
 const cityRegion={vald:"vald",vald2:"vald",vald3:"vald",elm:"elm",elm2:"elm",elm3:"elm",rav:"rav",rav2:"rav",rav3:"rav",nord:"nord",nord2:"nord",nord3:"nord",grey:"grey",grey2:"grey",grey3:"grey",lorn:"lorn",lorn2:"lorn",lorn3:"lorn",crown:"crown",crown2:"crown",crown3:"crown",arden:"arden",arden2:"arden",arden3:"arden",south:"south",south2:"south",south3:"south",sea:"sea",sea2:"sea",sea3:"sea",tarn:"tarn",tarn2:"tarn",tarn3:"tarn",east:"east",east2:"east",east3:"east"};
 const costs={farm:{wood:35,stone:10},livestock:{wood:45,stone:15},well:{wood:25,stone:15},lumber:{wood:30,stone:10},mine:{wood:50,stone:35},smithy:{wood:45,stone:30,iron:10},barracks:{wood:60,stone:50,iron:15},stable:{wood:55,stone:25}};
 const buildingNames={farm:"Ферма рослинництва",livestock:"Тваринницька ферма",well:"Колодязь",lumber:"Лісопилка",mine:"Шахта",smithy:"Кузня",barracks:"Казарми",stable:"Кінниця"};
-const DAY_MS=30000;
+const DAY_MS=3000;
 const INFINITE_RESOURCES=true;
 const INFINITE_AMOUNT=999999999;
 function refillInfiniteResources(k){if(!INFINITE_RESOURCES)return;for(const state of Object.values(k.cityStates||{})){state.resources=state.resources||{};for(const key of Object.keys(defaultResources))state.resources[key]=INFINITE_AMOUNT;}if(k.cityStates?.[k.capital])k.resources=k.cityStates[k.capital].resources;}
