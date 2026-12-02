@@ -275,6 +275,7 @@ function showCity(id){const c=cityData.find(x=>x.id===id);if(!c)return;$("cityPa
 
 renderCityMarkers();
 const map=$("worldMap");let vb={x:0,y:0,w:600,h:365},pointers=new Map(),start=null,pinchStart=null;
+map.addEventListener("click",e=>{if(e.target.closest(".city-marker"))return;const panel=$("cityPanel");if(panel.classList.contains("open")){panel.classList.remove("open");document.querySelectorAll(".city-marker").forEach(m=>m.classList.remove("active"));}});
 function applyView(){map.setAttribute("viewBox",vb.x+" "+vb.y+" "+vb.w+" "+vb.h)}
 function clampView(){vb.x=Math.max(0,Math.min(600-vb.w,vb.x));vb.y=Math.max(0,Math.min(365-vb.h,vb.y));}
 function zoom(f,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2){const nw=Math.max(180,Math.min(600,vb.w*f)),nh=nw*365/600,ratio=nw/vb.w;vb={x:cx-(cx-vb.x)*ratio,y:cy-(cy-vb.y)*ratio,w:nw,h:nh};clampView();applyView()}
