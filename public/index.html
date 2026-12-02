@@ -112,6 +112,69 @@ body{background:#142a2c}
 #calendar .calendar-panel{max-width:620px;margin:12px auto;padding:18px}
 .calendar-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #8d6b3e;padding-bottom:14px;margin-bottom:14px}
 .calendar-kicker{font:10px system-ui;letter-spacing:2px;color:#c7a66c}.calendar-heading h2{margin:5px 0;color:#edcc8b;font-size:25px}.calendar-day-count{text-align:center;border:1px solid #987344;background:#21150e;padding:9px 13px;min-width:68px}.calendar-day-count b{display:block;font-size:27px;color:#f0d08e}.calendar-day-count span{font:10px system-ui;color:#cdb995}.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.calendar-weekdays span{text-align:center;font:11px system-ui;color:#d5bd91;padding:7px 0}.calendar-cell{min-height:43px;display:flex;align-items:center;justify-content:center;border:1px solid #6d5030;background:#24180f;color:#dfcfad;font:14px Georgia,serif}.calendar-cell.today{border:2px solid #f0d08e;background:linear-gradient(#8b642f,#4a3019);color:#fff1c8;font-weight:bold;box-shadow:0 0 12px #d7b16b55}.calendar-note{font:11px/1.5 system-ui;color:#cdb995;margin:14px 0 0}
+
+/* REVENOR — bright cartoon fantasy theme */
+:root{color-scheme:light;--bg:#8ed9e8;--panel:#fff1c8;--line:#87543b;--gold:#ffcf55;--text:#49301f;--muted:#765b49;font-family:system-ui,"Trebuchet MS",sans-serif}
+body{color:var(--text);background:linear-gradient(180deg,#79d1ec 0%,#b7e9c2 55%,#f8d98b 100%);background-attachment:fixed}
+button,input,select{font-family:inherit}
+.top{border:0;background:linear-gradient(180deg,rgba(45,111,137,.88),rgba(45,111,137,0));text-shadow:0 2px 2px #244b5b}
+.logo{color:#ffe17b;text-shadow:0 3px 0 #8d4d2d,0 5px 0 #60351f,0 7px 12px #183c4c;letter-spacing:3px;font-weight:1000}
+.tag{color:#fff4ce;font-weight:900;letter-spacing:2px;text-shadow:0 2px 3px #244b5b}
+.pill{border:2px solid #fff1b0;border-radius:999px;background:#367e91;color:#fff7d9;font-weight:800;box-shadow:0 3px 0 #225568}
+.tabs{border:0;gap:7px}
+.tab{border:2px solid #805039;border-radius:15px;background:linear-gradient(#fff4c9,#f2c875);color:#59391f;font-weight:900;box-shadow:0 4px 0 #865337,0 6px 10px #234b4b55}
+.tab.active{background:linear-gradient(#fff19a,#ffb83e);border-color:#a65d2e;color:#623517;transform:translateY(-2px);box-shadow:0 6px 0 #865337}
+.mapbox,.panel{border:4px solid #8b5738;border-radius:22px;background:#fff0c7;box-shadow:0 7px 0 #6b452f,0 12px 20px #244b4b55}
+.map{background:#55badb}
+.land{fill:#9bd36c;stroke:#fff2bb;stroke-width:3;filter:drop-shadow(0 3px 0 #477e4c);transition:filter .15s,fill .15s}
+.land:nth-of-type(3n){fill:#f5c66a}
+.land.owned{fill:#f28b69}
+.land.selected{stroke:#fff;stroke-width:6;filter:brightness(1.15) drop-shadow(0 0 7px #fff)}
+.river,.river-branch{stroke:#a8f0ff;stroke-width:5;filter:drop-shadow(0 2px 0 #3789a6)}
+.mountains{fill:#fff0c7;stroke:#94704c;stroke-width:2}
+.forest{fill:#287a50;stroke:#d5f2a3;stroke-width:1;font-size:21px}
+.settlements{fill:#ffe17b;stroke:#8a4c2d;stroke-width:1.2;font-size:20px}
+.region-labels{fill:#4a3826;stroke:#fff0bd;stroke-width:1.8;paint-order:stroke;font:bold 9px system-ui;text-anchor:middle;letter-spacing:.3px}
+.compass circle{fill:#fff0c7;stroke:#87543b;stroke-width:2}
+.compass path{fill:#e45e45}.compass text{fill:#573c2a;font:bold 11px system-ui}
+.panel{padding:16px}
+.panel h2,.title{color:#9a512d;font-weight:1000;text-shadow:0 1px #fff0c7}
+.field{border:2px solid #b47b4e;border-radius:14px;background:#fffaf0;color:#49301f;box-shadow:inset 0 2px 3px #80503922}
+.field:focus{outline:3px solid #6ec7df}
+.btn{border:2px solid #a65d2e;border-radius:16px;background:linear-gradient(#ffe77e,#ffad3d);color:#653b1d;font-weight:1000;font-size:16px;box-shadow:0 5px 0 #8b4d2c,0 7px 12px #53351f33;text-shadow:0 1px #fff7c9}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8b4d2c}
+.stat{border:2px solid #d49a5c;border-radius:14px;background:linear-gradient(#fff8dc,#ffe5a6);color:#79553b;font-weight:700}
+.stat b{color:#a94e2e;font-weight:1000}
+.build{border:2px solid #bd8250;border-radius:17px;background:linear-gradient(145deg,#fff8dc,#f8d99c);box-shadow:0 4px 0 #a56a43}
+.build b{color:#874322;font-family:inherit;font-weight:1000;font-variant:normal}
+.build small{color:#795b43}
+.build button,.map-controls button{border:2px solid #8b5738;border-radius:12px;background:linear-gradient(#ffe59a,#e9a64e);color:#59371f;font-weight:900;box-shadow:0 3px 0 #87543b}
+.event{border-bottom:2px dashed #d2a36c;color:#694b35}
+.city-marker circle{fill:#ffdc68;stroke:#8a4c2d;stroke-width:2.5}
+.city-marker text{fill:#6b3e24;stroke:#fff1bc;stroke-width:1;paint-order:stroke;font-weight:1000}
+.city-marker:hover circle,.city-marker.active circle{fill:#ff895d;stroke:#fff;stroke-width:4}
+.map-controls{border:2px solid #8b5738;border-radius:16px;background:#fff0c9;box-shadow:0 4px 0 #805039}
+.map-controls button{width:40px;height:36px;font-size:20px}
+.city-stat{border:2px solid #d49a5c;border-radius:14px;background:#fff4d3;color:#79553b}
+.city-stat b{color:#a94e2e}
+.screen{background:radial-gradient(ellipse at 50% 25%,#b9f0ed 0,#68c4df 48%,#347f9b 100%)}
+.screen-card{border:4px solid #8b5738;border-radius:28px;background:linear-gradient(145deg,#fff3c9,#f4c978);box-shadow:0 9px 0 #70452e,0 18px 35px #173f5066}
+.screen-logo{font-family:system-ui,sans-serif;font-weight:1000;font-size:40px;letter-spacing:4px;color:#ffe17b;-webkit-text-stroke:1px #8d4d2d;text-shadow:0 4px 0 #8d4d2d,0 7px 0 #63381f,0 10px 15px #6b482c66}
+.screen-card h1,.screen-card h2{color:#914b2a;font-weight:1000;letter-spacing:1px}
+.server-choices button{border:3px solid #9a5c35;border-radius:17px;background:linear-gradient(#ffe78c,#f4aa43);color:#633a1e;font-weight:1000;font-size:19px;letter-spacing:1px;box-shadow:0 5px 0 #875039}
+.server-choices button:active{transform:translateY(3px);box-shadow:0 2px 0 #875039}
+.subbtn{color:#8b5738;font-weight:800}
+#realm,#chronicle,#calendar{background:linear-gradient(180deg,rgba(117,205,224,.98),rgba(179,232,192,.98) 55%,rgba(255,224,157,.98))}
+#realm .panel,#chronicle .panel,#calendar .calendar-panel{border:4px solid #8b5738;border-radius:22px;background:linear-gradient(#fff4d1,#f8dda4);box-shadow:0 7px 0 #704b34}
+.calendar-heading{border-bottom:2px dashed #cb9862}
+.calendar-kicker,.calendar-weekdays span{color:#8b5738;font-weight:900}
+.calendar-heading h2{color:#9a512d}
+.calendar-day-count{border:2px solid #bd8250;border-radius:14px;background:#fff0c7}
+.calendar-day-count b{color:#a94e2e}
+.calendar-cell{border:2px solid #d1a16c;border-radius:10px;background:#fff5d9;color:#65452e;font-weight:800}
+.calendar-cell.today{border:3px solid #d66b37;background:linear-gradient(#ffe77e,#ffb747);color:#653b1d;box-shadow:0 3px 0 #a75d32}
+.calendar-note,.muted,.mapnote{color:#795b43}
+@media(max-width:520px){.tabs{max-width:65vw}.tab{padding:7px 8px;font-size:11px}.logo{font-size:20px}.screen-card{padding:25px 16px}}
 </style></head><body><main class="wrap"><section id="serverScreen" class="screen"><div class="screen-card"><div class="screen-logo">REVENOR</div><h1>ОБЕРИ СЕРВЕР</h1><div class="server-choices"><button data-server="1">СЕРВЕР 1</button><button data-server="2">СЕРВЕР 2</button><button data-server="3">СЕРВЕР 3</button></div></div></section>
 <section id="regionScreen" class="screen hide"><div class="screen-card"><h2 id="chosenRegion">ОБРАНИЙ РЕГІОН</h2><button id="regionReady" class="btn">ГОТОВО</button><div id="kingdomNameStep" class="hide"><input id="kingdomName" class="field" maxlength="24" placeholder="Назва твоєї держави"><button id="found" class="btn" disabled>ЗАСНУВАТИ ДЕРЖАВУ</button></div><button id="backToMap" class="subbtn">Назад до карти</button></div></section>
 <header class="top"><div><div class="logo">REVENOR</div><div class="tag">КОРОЛІ ТА ЛОРДИ</div></div><div class="pill" id="status">ПІДКЛЮЧЕННЯ…</div></header>
