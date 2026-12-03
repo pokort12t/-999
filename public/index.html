@@ -175,7 +175,23 @@ button,input,select{font-family:inherit}
 .calendar-cell.today{border:3px solid #d66b37;background:linear-gradient(#ffe77e,#ffb747);color:#653b1d;box-shadow:0 3px 0 #a75d32}
 .calendar-note,.muted,.mapnote{color:#795b43}
 @media(max-width:520px){.tabs{max-width:65vw}.tab{padding:7px 8px;font-size:11px}.logo{font-size:20px}.screen-card{padding:25px 16px}}
-.smithy-modal{display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:18px}.smithy-modal.open{display:flex}.smithy-window{width:min(100%,520px);max-height:85vh;overflow:auto;padding:18px;border:1px solid #987344;border-radius:14px;background:#242c32;box-shadow:0 15px 60px #000}</style></head><body><main class="wrap"><section id="serverScreen" class="screen"><div class="screen-card"><div class="screen-logo">REVENOR</div><h1>ОБЕРИ СЕРВЕР</h1><div class="server-choices"><button data-server="1">СЕРВЕР 1</button><button data-server="2">СЕРВЕР 2</button><button data-server="3">СЕРВЕР 3</button></div></div></section>
+.smithy-modal{display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:18px}.smithy-modal.open{display:flex}.smithy-window{width:min(100%,520px);max-height:85vh;overflow:auto;padding:18px;border:1px solid #987344;border-radius:14px;background:#242c32;box-shadow:0 15px 60px #000}
+/* Keep every close control visible while its panel content scrolls */
+.smithy-window>div:first-child,#cityPanel>div:first-child{
+ position:sticky;top:-18px;z-index:30;display:flex;align-items:center;
+ justify-content:space-between;gap:10px;margin:-18px -18px 12px;padding:12px 18px;
+ background:inherit;border-radius:12px 12px 0 0;
+}
+.smithy-window>div:first-child h2,#cityPanel>div:first-child h2{margin:0;min-width:0}
+.smithy-window>div:first-child button,#cityPanel>div:first-child button,[data-close-army]{
+ flex:0 0 42px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;
+ margin:0;padding:0;border:2px solid #a65d2e;border-radius:50%;
+ background:linear-gradient(#fff0a8,#ffb94b);color:#653b1d;
+ font:900 23px/1 system-ui;box-shadow:0 3px 0 #87543b;cursor:pointer;
+}
+.smithy-window{scrollbar-width:thin}
+#cityPanel{scrollbar-width:thin}
+</style></head><body><main class="wrap"><section id="serverScreen" class="screen"><div class="screen-card"><div class="screen-logo">REVENOR</div><h1>ОБЕРИ СЕРВЕР</h1><div class="server-choices"><button data-server="1">СЕРВЕР 1</button><button data-server="2">СЕРВЕР 2</button><button data-server="3">СЕРВЕР 3</button></div></div></section>
 <section id="regionScreen" class="screen hide"><div class="screen-card"><h2 id="chosenRegion">ОБРАНИЙ РЕГІОН</h2><button id="regionReady" class="btn">ГОТОВО</button><div id="kingdomNameStep" class="hide"><input id="kingdomName" class="field" maxlength="24" placeholder="Назва твоєї держави"><button id="found" class="btn" disabled>ЗАСНУВАТИ ДЕРЖАВУ</button></div><button id="backToMap" class="subbtn">Назад до карти</button></div></section>
 <header class="top"><div><div class="logo">REVENOR</div><div class="tag">КОРОЛІ ТА ЛОРДИ</div></div><div class="pill" id="status">ПІДКЛЮЧЕННЯ…</div></header>
 <section class="hero"><h1>Створи власне королівство</h1><p>Засновуй державу, розвивай землі та змагайся за владу у спільному середньовічному світі.</p></section>
