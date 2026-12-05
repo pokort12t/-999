@@ -359,7 +359,7 @@ function chooseRegion(regionId){
  document.querySelectorAll("[data-region-id]").forEach(x=>x.classList.toggle("region-selected",x.dataset.regionId===regionId));
  colorCitiesByRegion(regionId);
  const owner=selected.owner&&world.kingdoms.find(k=>k.id===selected.owner);
- if(owner){const player=owner.playerName||"Гравець";alert("Регіон зайнятий!\\n\\nДержава: "+owner.name+"\\nГравець: "+player);return}
+ if(owner){const player=owner.playerName||"Гравець";alert("Регіон зайнятий!\n\nДержава: "+owner.name+"\nГравець: "+player);return}
  const myKingdom=world.kingdoms.find(k=>k.playerId===me);
  if(myKingdom){alert("Регіон вільний — поки що не зайнятий.");return}
  $("chosenRegion").textContent=selected.name.toUpperCase();$("kingdomNameStep").classList.add("hide");$("regionReady").classList.remove("hide");$("regionScreen").classList.remove("hide");
