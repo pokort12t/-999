@@ -213,7 +213,8 @@ const REGION_LAYOUTS = {
   1: { x: 34, y: 120, width: 190, height: 190 }
 };
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();document.getElementById("status").textContent="TELEGRAM MINI APP"}else document.getElementById("status").textContent="БРАУЗЕР";
-const $=id=>document.getElementById(id);\nObject.entries(REGION_LAYOUTS).forEach(([id,p])=>{const el=$("region-piece-"+id);if(el){el.setAttribute("x",p.x);el.setAttribute("y",p.y);el.setAttribute("width",p.width);el.setAttribute("height",p.height)}});\nlet world=null,selected=null,selectedServer=null,me=localStorage.getItem("revenorPlayerId");if(!me){me=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem("revenorPlayerId",me)}
+const $=id=>document.getElementById(id);\nObject.entries(REGION_LAYOUTS).forEach(([id,p])=>{const el=$("region-piece-"+id);if(el){el.setAttribute("x",p.x);el.setAttribute("y",p.y);el.setAttribute("width",p.width);el.setAttribute("height",p.height)}});
+let world=null,selected=null,selectedServer=null,me=localStorage.getItem("revenorPlayerId");if(!me){me=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem("revenorPlayerId",me)}
 const names={gold:"Золото",food:"Їжа",bread:"Хліб",water:"Вода (л)",wood:"Деревина",stone:"Камінь",iron:"Залізо",horses:"Коні",swords:"Мечі",helmets:"Шоломи",armor:"Броня",spears:"Списи",shields:"Щити",bows:"Луки",arrows:"Стріли"};
 async function api(url,opts={}){const r=await fetch(url,{headers:{"Content-Type":"application/json"},...opts});const d=await r.json();if(!r.ok)throw Error(d.error||"Помилка сервера");return d}
 async function refresh(){if(!selectedServer)return;world=await api("/api/world?serverId="+selectedServer);render()}
