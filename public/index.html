@@ -276,7 +276,7 @@ const cityData=[
 {id:"tarn3",name:"Тихолісся",regionId:"tarn",region:"Тарнія",population:1000,type:"Місто",villages:2,x:180,y:205},
 {id:"east",name:"Східний Замок",regionId:"east",region:"Східні Межі",population:2200,type:"Столиця",villages:3,x:350,y:110},
 {id:"east2",name:"Прикордонне",regionId:"east",region:"Східні Межі",population:850,type:"Місто",villages:1,x:323,y:128},
-{id:"east3",name:"Дальній Форпост",regionId:"east",region:"Східні Межі",population:680,type:"Місто",villages:1,x:390,y:145}
+{id:"east3",name:"Дальній Форпост",regionId:"east",region:"Східні Межі",population:680,type:"Місто",villages:1,x:370,y:150}
 ];
 function renderCityMarkers(){const layer=document.querySelector(".city-markers");if(!layer)return;layer.innerHTML=cityData.map(c=>{const capital=c.type.includes("Столиця");return '<g class="city-marker" data-city="'+c.id+'" tabindex="0" role="button" aria-label="'+escapeHtml(c.name)+'"><circle cx="'+c.x+'" cy="'+c.y+'" r="'+(capital?4:2.5)+'"/><text class="city-symbol" x="'+c.x+'" y="'+(c.y+3)+'">'+(capital?"♜":"•")+'</text><text class="city-name" x="'+c.x+'" y="'+(c.y-12)+'">'+escapeHtml(c.name)+'</text></g>'}).join("");layer.querySelectorAll(".city-marker").forEach(m=>{m.addEventListener("click",e=>{e.stopPropagation();showCity(m.dataset.city)});m.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showCity(m.dataset.city)}})});}
 
