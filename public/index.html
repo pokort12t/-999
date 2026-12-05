@@ -252,7 +252,7 @@ const cityData=[
 {id:"rav3",name:"Воронівка",regionId:"rav",region:"Равенгард",population:1100,type:"Місто",villages:2,x:210,y:105},
 {id:"nord",name:"Нордвік",regionId:"nord",region:"Нордвік",population:2800,type:"Столиця",villages:4,x:258,y:145},
 {id:"nord2",name:"Крижане",regionId:"nord",region:"Нордвік",population:1050,type:"Місто",villages:2,x:250,y:118},
-{id:"nord3",name:"Сосновий Мис",regionId:"nord",region:"Нордвік",population:760,type:"Місто",villages:1,x:314,y:194},
+{id:"nord3",name:"Сосновий Мис",regionId:"nord",region:"Нордвік",population:760,type:"Місто",villages:1,x:295,y:154},
 {id:"grey",name:"Сіроград",regionId:"grey",region:"Сірі Землі",population:2400,type:"Столиця",villages:3,x:115,y:322},
 {id:"grey2",name:"Попелясте",regionId:"grey",region:"Сірі Землі",population:900,type:"Місто",villages:1,x:78,y:292},
 {id:"grey3",name:"Сухий Яр",regionId:"grey",region:"Сірі Землі",population:720,type:"Місто",villages:1,x:145,y:322},
@@ -262,7 +262,7 @@ const cityData=[
 {id:"crown",name:"Королівський Град",regionId:"crown",region:"Коронні Долини",population:7700,type:"Королівська столиця",villages:14,x:306,y:255},
 {id:"crown2",name:"Золоті Ворота",regionId:"crown",region:"Коронні Долини",population:2100,type:"Місто",villages:4,x:283,y:245},
 {id:"crown3",name:"Річкове",regionId:"crown",region:"Коронні Долини",population:1450,type:"Місто",villages:2,x:303,y:280},
-{id:"arden",name:"Арденбург",regionId:"arden",region:"Арден",population:3800,type:"Столиця",villages:6,x:242,y:225},
+{id:"arden",name:"Арденбург",regionId:"arden",region:"Арден",population:3800,type:"Столиця",villages:6,x:239,y:220},
 {id:"arden2",name:"Дубовий Замок",regionId:"arden",region:"Арден",population:1350,type:"Місто",villages:2,x:214,y:200},
 {id:"arden3",name:"Срібний Брід",regionId:"arden",region:"Арден",population:980,type:"Місто",villages:1,x:255,y:230},
 {id:"south",name:"Південна Гавань",regionId:"south",region:"Південний Берег",population:4900,type:"Столиця · порт",villages:8,x:75,y:205},
@@ -275,7 +275,7 @@ const cityData=[
 {id:"tarn2",name:"Залізне",regionId:"tarn",region:"Тарнія",population:1400,type:"Місто",villages:2,x:118,y:175},
 {id:"tarn3",name:"Тихолісся",regionId:"tarn",region:"Тарнія",population:1000,type:"Місто",villages:2,x:180,y:205},
 {id:"east",name:"Східний Замок",regionId:"east",region:"Східні Межі",population:2200,type:"Столиця",villages:3,x:350,y:110},
-{id:"east2",name:"Прикордонне",regionId:"east",region:"Східні Межі",population:850,type:"Місто",villages:1,x:320,y:80},
+{id:"east2",name:"Прикордонне",regionId:"east",region:"Східні Межі",population:850,type:"Місто",villages:1,x:323,y:128},
 {id:"east3",name:"Дальній Форпост",regionId:"east",region:"Східні Межі",population:680,type:"Місто",villages:1,x:390,y:145}
 ];
 function renderCityMarkers(){const layer=document.querySelector(".city-markers");if(!layer)return;layer.innerHTML=cityData.map(c=>{const capital=c.type.includes("Столиця");return '<g class="city-marker" data-city="'+c.id+'" tabindex="0" role="button" aria-label="'+escapeHtml(c.name)+'"><circle cx="'+c.x+'" cy="'+c.y+'" r="'+(capital?4:2.5)+'"/><text class="city-symbol" x="'+c.x+'" y="'+(c.y+3)+'">'+(capital?"♜":"•")+'</text><text class="city-name" x="'+c.x+'" y="'+(c.y-12)+'">'+escapeHtml(c.name)+'</text></g>'}).join("");layer.querySelectorAll(".city-marker").forEach(m=>{m.addEventListener("click",e=>{e.stopPropagation();showCity(m.dataset.city)});m.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showCity(m.dataset.city)}})});}
