@@ -382,5 +382,5 @@ $("kingdomName").oninput=()=>$("found").disabled=$("kingdomName").value.trim().l
 $("found").onclick=async()=>{try{const d=await api("/api/found",{method:"POST",body:JSON.stringify({serverId:selectedServer,regionId:selected.id,name:$("kingdomName").value,playerId:me,playerName:(tg?.initDataUnsafe?.user?.first_name||tg?.initDataUnsafe?.user?.username||"Гравець")})});world=d.world;$("regionScreen").classList.add("hide");render();if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");alert("Державу засновано!")}catch(e){alert(e.message)}};
 
 
-refresh().catch(e=>{document.getElementById("status").textContent="НЕМАЄ ЗВ'ЯЗКУ";alert("Не вдалося завантажити світ: "+e.message)});setInterval(()=>refresh().catch(()=>{}),10000);setInterval(()=>{if(world?.armies?.some(a=>Number.isFinite(a.targetX)&&Number.isFinite(a.targetY)))refresh().catch(()=>{});},500);
+refresh().catch(e=>{document.getElementById("status").textContent="НЕМАЄ ЗВ'ЯЗКУ";alert("Не вдалося завантажити світ: "+e.message)});setInterval(()=>refresh().catch(()=>{}),10000);setInterval(()=>{if(world?.armies?.some(a=>Number.isFinite(a.targetX)&&Number.isFinite(a.targetY)))refresh().catch(()=>{});},250);
 </script></body></html>
