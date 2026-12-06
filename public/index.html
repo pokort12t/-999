@@ -231,7 +231,9 @@ const REGION_LAYOUTS = {
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();document.getElementById("status").textContent="TELEGRAM MINI APP"}else document.getElementById("status").textContent="БРАУЗЕР";
 const $=id=>document.getElementById(id);
 Object.entries(REGION_LAYOUTS).forEach(([id,p])=>{const el=$("region-piece-"+id);if(el){el.setAttribute("x",p.x);el.setAttribute("y",p.y);el.setAttribute("width",p.width);el.setAttribute("height",p.height)}});
-let world=null,selected=null,selectedServer=null,me=localStorage.getItem("revenorPlayerId");if(!me){me=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem("revenorPlayerId",me)}
+let world=null,selected=null,selectedServer=null,me=localStorage.getItem("revenorPlayerId");
+// Обробник серверів реєструється одразу, щоб інші помилки інтерфейсу не блокували вибір сервера.
+document.querySelectorAll("[data-server]").forEach(button=>{button.addEventListener("click",async()=>{const serverId=button.dataset.server;selectedServer=serverId;button.disabled=true;try{await refresh();document.body.classList.add("game-started");$("serverScreen").classList.add("hide");}catch(error){selectedServer=null;alert("Не вдалося відкрити сервер "+serverId+": "+error.message);}finally{button.disabled=false;}});});if(!me){me=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem("revenorPlayerId",me)}
 const names={gold:"Золото",food:"Їжа",bread:"Хліб",water:"Вода (л)",wood:"Деревина",stone:"Камінь",iron:"Залізо",horses:"Коні",swords:"Мечі",helmets:"Шоломи",armor:"Броня",spears:"Списи",shields:"Щити",bows:"Луки",arrows:"Стріли"};
 async function api(url,opts={}){const r=await fetch(url,{headers:{"Content-Type":"application/json"},...opts});const d=await r.json();if(!r.ok)throw Error(d.error||"Помилка сервера");return d}
 async function refresh(){if(!selectedServer)return;world=await api("/api/world?serverId="+selectedServer);render()}
@@ -377,7 +379,7 @@ $("regionReady").onclick=()=>{$("regionReady").classList.add("hide");$("kingdomN
 $("backToMap").onclick=()=>{$("regionScreen").classList.add("hide");$("regionReady").classList.remove("hide");selected=null;colorCitiesByRegion(null);document.querySelectorAll(".land").forEach(x=>x.classList.remove("selected"));document.querySelectorAll("[data-region-id]").forEach(x=>x.classList.remove("region-selected"))};
 $("kingdomName").oninput=()=>$("found").disabled=$("kingdomName").value.trim().length<2;
 $("found").onclick=async()=>{try{const d=await api("/api/found",{method:"POST",body:JSON.stringify({serverId:selectedServer,regionId:selected.id,name:$("kingdomName").value,playerId:me,playerName:(tg?.initDataUnsafe?.user?.first_name||tg?.initDataUnsafe?.user?.username||"Гравець")})});world=d.world;$("regionScreen").classList.add("hide");render();if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");alert("Державу засновано!")}catch(e){alert(e.message)}};
-document.querySelectorAll("[data-server]").forEach(b=>b.onclick=async()=>{selectedServer=b.dataset.server;try{await refresh();document.body.classList.add("game-started");$("serverScreen").classList.add("hide")}catch(e){alert("Не вдалося відкрити сервер: "+e.message);selectedServer=null}});
+
 
 refresh().catch(e=>{document.getElementById("status").textContent="НЕМАЄ ЗВ'ЯЗКУ";alert("Не вдалося завантажити світ: "+e.message)});setInterval(()=>refresh().catch(()=>{}),10000);
 </script></body></html>
