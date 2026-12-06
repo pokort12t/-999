@@ -81,7 +81,7 @@ h1{color:#f0d08e;font-size:31px}
 body.map-interacting{overflow:hidden}
 
 /* Full-screen world map layout */
-html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
+html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}html,body{position:fixed;inset:0;overscroll-behavior:none}body{overscroll-behavior-y:none}#world{position:fixed;inset:0;overflow:hidden;overscroll-behavior:contain}.mapbox{touch-action:none;overscroll-behavior:none;-webkit-overflow-scrolling:auto}.map{touch-action:none;overscroll-behavior:none}
 body{background:#142a2c}
 .wrap{width:100%;max-width:none;height:100dvh;min-height:100dvh;margin:0;padding:0;overflow:hidden}
 .top{position:fixed;z-index:20;top:env(safe-area-inset-top,0px);left:12px;right:12px;max-width:none;padding:8px 10px;border:0;background:linear-gradient(180deg,rgba(22,13,7,.88),rgba(22,13,7,.12));pointer-events:none}
@@ -347,6 +347,7 @@ map.addEventListener("click", async e => {
   const regionId=regionAtPoint(x,y);
   if(regionId) chooseRegion(regionId);
 });
+let mapTouchActive=false;map.addEventListener("touchstart",e=>{mapTouchActive=true;},{passive:true});map.addEventListener("touchmove",e=>{if(mapTouchActive)e.preventDefault();},{passive:false});const endMapTouch=()=>{mapTouchActive=false};map.addEventListener("touchend",endMapTouch,{passive:true});map.addEventListener("touchcancel",endMapTouch,{passive:true});
 map.addEventListener("pointerdown",e=>{if(e.target.closest(".city-marker"))return;if(!e.target.closest(".land"))e.preventDefault();map.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});document.body.classList.add("map-interacting");if(pointers.size===2){beginPinch()}else if(pointers.size===1){start=e.target.closest(".land")?null:{x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y};}});
 map.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>=2){if(!pinchStart)beginPinch();const p=[...pointers.values()],dist=pointerDistance();if(!dist||!pinchStart.distance)return;const rect=map.getBoundingClientRect(),midX=(p[0].x+p[1].x)/2,midY=(p[0].y+p[1].y)/2,scale=pinchStart.distance/dist,nw=Math.max(90,Math.min(600,pinchStart.vb.w*scale)),nh=nw*365/600,fx=(pinchStart.midX-rect.left)/rect.width,fy=(pinchStart.midY-rect.top)/rect.height,anchorX=pinchStart.vb.x+fx*pinchStart.vb.w,anchorY=pinchStart.vb.y+fy*pinchStart.vb.h,nowFx=(midX-rect.left)/rect.width,nowFy=(midY-rect.top)/rect.height;vb={x:anchorX-nowFx*nw,y:anchorY-nowFy*nh,w:nw,h:nh};clampView();applyView();return;}if(start){const rect=map.getBoundingClientRect(),dx=(e.clientX-start.x)*vb.w/rect.width,dy=(e.clientY-start.y)*vb.h/rect.height;vb.x=start.vx-dx;vb.y=start.vy-dy;clampView();applyView();}});
 function stopPan(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(pointers.size===1){const p=[...pointers.values()][0];start={x:p.x,y:p.y,vx:vb.x,vy:vb.y};}else if(!pointers.size){start=null;document.body.classList.remove("map-interacting");}}
