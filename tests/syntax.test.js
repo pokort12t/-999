@@ -7,7 +7,7 @@ const html = fs.readFileSync("public/index.html", "utf8");
 
 assert.doesNotThrow(() => new vm.Script(server, { filename: "server.js" }));
 
-const inlineScripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1].trim())
   .filter(Boolean);
 
