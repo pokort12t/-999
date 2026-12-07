@@ -13,12 +13,17 @@ npm start
 Open http://localhost:3000.
 
 ## Deploy on Render
+- Set the `TELEGRAM_BOT_TOKEN` environment variable to the token from BotFather. Production API mutations are rejected until Telegram `initData` is verified.
 - Repository: pokort12t/-999
 - Branch: main
 - Root Directory: leave blank
 - Build Command: npm install
 - Start Command: npm start
 - Environment: Node
+
+## Development and tests
+- Run `npm test` to check the server and embedded browser script syntax.
+- In local development without `TELEGRAM_BOT_TOKEN`, the browser uses a local development player ID. Do not use this fallback in production.
 
 ## Prototype features
 - Responsive phone interface and Telegram Web Apps SDK
