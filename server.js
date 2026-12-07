@@ -29,7 +29,7 @@ function verifyTelegramInitData(initData){
   params.delete("hash");
   const authDate=Number(params.get("auth_date"));
   if(!Number.isFinite(authDate)||Date.now()/1000-authDate>86400||authDate>Date.now()/1000+60)return null;
-  const checkString=[...params.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>key+"="+value).join("\n");
+  const checkString=[...params.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([key,value])=>key+"="+value).join("\n");
   const secret=crypto.createHmac("sha256","WebAppData").update(TELEGRAM_BOT_TOKEN).digest();
   const calculated=crypto.createHmac("sha256",secret).update(checkString).digest("hex");
   const expected=Buffer.from(calculated,"hex"),actual=Buffer.from(receivedHash,"hex");
