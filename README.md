@@ -27,11 +27,12 @@ Open http://localhost:3000.
 
 ## Prototype features
 - Responsive phone interface and Telegram Web Apps SDK
-- Shared world map with 12 regions
+- Shared world map with 13 regions (city data currently exists for 12)
 - Server-side kingdom founding and region ownership
 - Starting resources
 - Four buildable structures with resource costs
 - Shared event chronicle
 
 ## Important limitations
+- The 13th region is present on the map, but its city names and map coordinates have not yet been supplied, so its city-level gameplay is incomplete.
 This is an early prototype, not the complete game. World data currently lives in server memory and resets when the server restarts or redeploys. Player identity currently uses a browser-local ID, not verified Telegram identity. PostgreSQL persistence, secure Telegram initData verification, production and upkeep simulation, armies, movement, battles, diplomacy, trade, and bot launch configuration remain to be implemented.
