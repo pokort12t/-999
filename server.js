@@ -106,13 +106,15 @@ function tick(w){
     for(const pen of state.animalPens||[]){
      if(!pen.species||!animalRules[pen.species]||pen.animals<=0)continue;
      const rule=animalRules[pen.species];
-     if(stock.food<pen.animals*rule.food||stock.water<pen.animals*rule.water)continue;
-     stock.food-=pen.animals*rule.food;
-     stock.water-=pen.animals*rule.water;
-     pen.remainingDays=Math.max(0,(Number(pen.remainingDays)||rule.days)-1);
-     if(pen.remainingDays===0){
-      if(rule.output){stock[rule.output]=(stock[rule.output]||0)+pen.animals*rule.yield;event(w,"🐄 У місті "+cityId+" тварини дали продукцію: "+(pen.animals*rule.yield)+" од. "+rule.output+".");}
-      pen.remainingDays=rule.days;
+     const fed=stock.food>=pen.animals*rule.food&&stock.water>=pen.animals*rule.water;
+     if(fed){
+      stock.food-=pen.animals*rule.food;
+      stock.water-=pen.animals*rule.water;
+      pen.remainingDays=Math.max(0,(Number(pen.remainingDays)||rule.days)-1);
+      if(pen.remainingDays===0){
+       if(rule.output){stock[rule.output]=(stock[rule.output]||0)+pen.animals*rule.yield;event(w,"🐄 У місті "+cityId+" тварини дали продукцію: "+(pen.animals*rule.yield)+" од. "+rule.output+".");}
+       pen.remainingDays=rule.days;
+      }
      }
      pen.breedingRemainingDays=Math.max(0,(Number.isFinite(pen.breedingRemainingDays)?pen.breedingRemainingDays:14)-1);
      if(pen.breedingRemainingDays===0){
