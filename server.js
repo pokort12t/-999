@@ -1,5 +1,5 @@
 const express=require("express"),path=require("node:path"),crypto=require("node:crypto");
-const app=express();app.use(express.json());app.use(express.static(path.join(__dirname,"public")));
+const app=express();app.use(express.json({limit:"256kb"}));app.use(express.static(path.join(__dirname,"public")));
 const defs=[["vald","Вальден",12000],["elm","Ельмарк",9500],["rav","Равенгард",15000],["nord","Нордвік",8000],["grey","Сірі Землі",7000],["lorn","Лорнія",18000],["crown","Коронні Долини",22000],["arden","Арден",11000],["south","Південний Берег",14000],["sea","Морська Марка",9000],["tarn","Тарнія",13000],["east","Східні Межі",6500],["eld","Ельдоранія",10000]];
 const cityRegion={vald:"vald",vald2:"vald",vald3:"vald",elm:"elm",elm2:"elm",elm3:"elm",rav:"rav",rav2:"rav",rav3:"rav",nord:"nord",nord2:"nord",nord3:"nord",grey:"grey",grey2:"grey",grey3:"grey",lorn:"lorn",lorn2:"lorn",lorn3:"lorn",crown:"crown",crown2:"crown",crown3:"crown",arden:"arden",arden2:"arden",arden3:"arden",south:"south",south2:"south",south3:"south",sea:"sea",sea2:"sea",sea3:"sea",tarn:"tarn",tarn2:"tarn",tarn3:"tarn",east:"east",east2:"east",east3:"east"};
 const costs={farm:{wood:50,stone:50,gold:50},livestock:{wood:45,stone:15},well:{wood:25,stone:15},lumber:{wood:30,stone:10},mine:{wood:50,stone:35},smithy:{wood:45,stone:30,iron:10},barracks:{wood:60,stone:50,iron:15},stable:{wood:55,stone:25}};
@@ -20,6 +20,42 @@ const smithyRecipes={swords:{name:'Меч',iron:3,wood:1,days:1,output:'swords',
 function createWorld(serverId){return {serverId,day:1,armies:[],regions:defs.map(([id,name,population])=>({id,name,population,owner:null,buildings:[]})),kingdoms:[],events:[{id:crypto.randomUUID(),text:"Світ REVENOR — сервер "+serverId+" відкрито для перших поселенців.",at:Date.now()}],lastTick:Date.now()};}
 const worlds={"1":createWorld("1"),"2":createWorld("2"),"3":createWorld("3")};
 function getWorld(id){return worlds[String(id)]||null;}
+const TELEGRAM_BOT_TOKEN=process.env.TELEGRAM_BOT_TOKEN||"";
+function verifyTelegramInitData(initData){
+ if(!TELEGRAM_BOT_TOKEN||typeof initData!=="string"||!initData)return null;
+ try{
+  const params=new URLSearchParams(initData),receivedHash=params.get("hash");
+  if(!receivedHash)return null;
+  params.delete("hash");
+  const authDate=Number(params.get("auth_date"));
+  if(!Number.isFinite(authDate)||Date.now()/1000-authDate>86400||authDate>Date.now()/1000+60)return null;
+  const checkString=[...params.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>key+"="+value).join("\n");
+  const secret=crypto.createHmac("sha256","WebAppData").update(TELEGRAM_BOT_TOKEN).digest();
+  const calculated=crypto.createHmac("sha256",secret).update(checkString).digest("hex");
+  const expected=Buffer.from(calculated,"hex"),actual=Buffer.from(receivedHash,"hex");
+  if(expected.length!==actual.length||!crypto.timingSafeEqual(expected,actual))return null;
+  const user=JSON.parse(params.get("user")||"null");
+  return user&&user.id?user:null;
+ }catch{return null;}
+}
+app.use("/api",(req,res,next)=>{
+ if(req.method!=="POST")return next();
+ if(TELEGRAM_BOT_TOKEN){
+  const user=verifyTelegramInitData(req.body?.initData);
+  if(!user)return res.status(401).json({error:"Не вдалося підтвердити обліковий запис Telegram. Перезапусти Mini App."});
+  req.body.playerId=String(user.id);
+  req.body.playerName=String(user.first_name||user.username||"Гравець").slice(0,40);
+ }else if(process.env.NODE_ENV==="production"){
+  return res.status(503).json({error:"Сервер потребує TELEGRAM_BOT_TOKEN. Додай токен бота в змінні середовища Render."});
+ }else if(!req.body?.playerId){
+  return res.status(401).json({error:"Не передано ідентифікатор гравця."});
+ }
+ if(req.path!=="/found"&&req.body?.kingdomId){
+  const w=getWorld(req.body.serverId),kingdom=w?.kingdoms.find(k=>k.id===req.body.kingdomId);
+  if(!kingdom||kingdom.playerId!==String(req.body.playerId))return res.status(403).json({error:"Немає прав керувати цією державою."});
+ }
+ next();
+});
 function event(w,text){w.events.unshift({id:crypto.randomUUID(),text,at:Date.now(),day:w.day});w.events=w.events.slice(0,100);}
 function tick(w){
  const now=Date.now(),elapsed=Math.floor((now-w.lastTick)/DAY_MS);
