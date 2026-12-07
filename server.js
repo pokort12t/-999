@@ -20,36 +20,9 @@ const smithyRecipes={swords:{name:'Меч',iron:3,wood:1,days:1,output:'swords',
 function createWorld(serverId){return {serverId,day:1,armies:[],regions:defs.map(([id,name,population])=>({id,name,population,owner:null,buildings:[]})),kingdoms:[],events:[{id:crypto.randomUUID(),text:"Світ REVENOR — сервер "+serverId+" відкрито для перших поселенців.",at:Date.now()}],lastTick:Date.now()};}
 const worlds={"1":createWorld("1"),"2":createWorld("2"),"3":createWorld("3")};
 function getWorld(id){return worlds[String(id)]||null;}
-const TELEGRAM_BOT_TOKEN=process.env.TELEGRAM_BOT_TOKEN||"";
-function verifyTelegramInitData(initData){
- if(!TELEGRAM_BOT_TOKEN||typeof initData!=="string"||!initData)return null;
- try{
-  const params=new URLSearchParams(initData),receivedHash=params.get("hash");
-  if(!receivedHash)return null;
-  params.delete("hash");
-  const authDate=Number(params.get("auth_date"));
-  if(!Number.isFinite(authDate)||Date.now()/1000-authDate>86400||authDate>Date.now()/1000+60)return null;
-  const checkString=[...params.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([key,value])=>key+"="+value).join("\n");
-  const secret=crypto.createHmac("sha256","WebAppData").update(TELEGRAM_BOT_TOKEN).digest();
-  const calculated=crypto.createHmac("sha256",secret).update(checkString).digest("hex");
-  const expected=Buffer.from(calculated,"hex"),actual=Buffer.from(receivedHash,"hex");
-  if(expected.length!==actual.length||!crypto.timingSafeEqual(expected,actual))return null;
-  const user=JSON.parse(params.get("user")||"null");
-  return user&&user.id?user:null;
- }catch{return null;}
-}
 app.use("/api",(req,res,next)=>{
  if(req.method!=="POST")return next();
- if(TELEGRAM_BOT_TOKEN){
-  const user=verifyTelegramInitData(req.body?.initData);
-  if(!user)return res.status(401).json({error:"Не вдалося підтвердити обліковий запис Telegram. Перезапусти Mini App."});
-  req.body.playerId=String(user.id);
-  req.body.playerName=String(user.first_name||user.username||"Гравець").slice(0,40);
- }else if(process.env.NODE_ENV==="production"){
-  return res.status(503).json({error:"Сервер потребує TELEGRAM_BOT_TOKEN. Додай токен бота в змінні середовища Render."});
- }else if(!req.body?.playerId){
-  return res.status(401).json({error:"Не передано ідентифікатор гравця."});
- }
+ if(!req.body?.playerId)return res.status(401).json({error:"Не передано ідентифікатор гравця."});
  if(req.path!=="/found"&&req.body?.kingdomId){
   const w=getWorld(req.body.serverId),kingdom=w?.kingdoms.find(k=>k.id===req.body.kingdomId);
   if(!kingdom||kingdom.playerId!==String(req.body.playerId))return res.status(403).json({error:"Немає прав керувати цією державою."});
