@@ -1,12 +1,12 @@
 const express=require("express"),path=require("node:path"),crypto=require("node:crypto");
-const app=express();app.use(express.json());app.use(express.static(path.join(__dirname,"public")));
+const app=express();app.use(express.json({limit:"256kb"}));app.use(express.static(path.join(__dirname,"public")));
 const defs=[["vald","Вальден",12000],["elm","Ельмарк",9500],["rav","Равенгард",15000],["nord","Нордвік",8000],["grey","Сірі Землі",7000],["lorn","Лорнія",18000],["crown","Коронні Долини",22000],["arden","Арден",11000],["south","Південний Берег",14000],["sea","Морська Марка",9000],["tarn","Тарнія",13000],["east","Східні Межі",6500],["eld","Ельдоранія",10000]];
 const cityRegion={vald:"vald",vald2:"vald",vald3:"vald",elm:"elm",elm2:"elm",elm3:"elm",rav:"rav",rav2:"rav",rav3:"rav",nord:"nord",nord2:"nord",nord3:"nord",grey:"grey",grey2:"grey",grey3:"grey",lorn:"lorn",lorn2:"lorn",lorn3:"lorn",crown:"crown",crown2:"crown",crown3:"crown",arden:"arden",arden2:"arden",arden3:"arden",south:"south",south2:"south",south3:"south",sea:"sea",sea2:"sea",sea3:"sea",tarn:"tarn",tarn2:"tarn",tarn3:"tarn",east:"east",east2:"east",east3:"east"};
 const costs={farm:{wood:50,stone:50,gold:50},livestock:{wood:45,stone:15},well:{wood:25,stone:15},lumber:{wood:30,stone:10},mine:{wood:50,stone:35},smithy:{wood:45,stone:30,iron:10},barracks:{wood:60,stone:50,iron:15},stable:{wood:55,stone:25}};
 const buildingNames={farm:"Ферма рослинництва",livestock:"Тваринницька ферма",well:"Колодязь",lumber:"Лісопилка",mine:"Шахта",smithy:"Кузня",barracks:"Казарми",stable:"Кінниця"};
 const DAY_MS=3000;
-const INFINITE_RESOURCES=true;
-const INFINITE_TROOPS=true;
+const INFINITE_RESOURCES=false;
+const INFINITE_TROOPS=false;
 const INFINITE_AMOUNT=999999999;
 function refillInfiniteResources(k){if(!INFINITE_RESOURCES)return;for(const state of Object.values(k.cityStates||{})){state.resources=state.resources||{};for(const key of Object.keys(defaultResources))state.resources[key]=INFINITE_AMOUNT;}if(k.cityStates?.[k.capital])k.resources=k.cityStates[k.capital].resources;}
 const defaultResources={gold:500,food:300,bread:300,water:500,wood:200,stone:150,iron:100,horses:0,wheat:0,barley:0,vegetables:0,milk:0,wool:0,meat:0,swords:0,helmets:0,armor:0,spears:0,shields:0,bows:0,arrows:0};
@@ -20,38 +20,162 @@ const smithyRecipes={swords:{name:'Меч',iron:3,wood:1,days:1,output:'swords',
 function createWorld(serverId){return {serverId,day:1,armies:[],regions:defs.map(([id,name,population])=>({id,name,population,owner:null,buildings:[]})),kingdoms:[],events:[{id:crypto.randomUUID(),text:"Світ REVENOR — сервер "+serverId+" відкрито для перших поселенців.",at:Date.now()}],lastTick:Date.now()};}
 const worlds={"1":createWorld("1"),"2":createWorld("2"),"3":createWorld("3")};
 function getWorld(id){return worlds[String(id)]||null;}
+const TELEGRAM_BOT_TOKEN=process.env.TELEGRAM_BOT_TOKEN||"";
+function verifyTelegramInitData(initData){
+ if(!TELEGRAM_BOT_TOKEN||typeof initData!=="string"||!initData)return null;
+ try{
+  const params=new URLSearchParams(initData),receivedHash=params.get("hash");
+  if(!receivedHash)return null;
+  params.delete("hash");
+  const authDate=Number(params.get("auth_date"));
+  if(!Number.isFinite(authDate)||Date.now()/1000-authDate>86400||authDate>Date.now()/1000+60)return null;
+  const checkString=[...params.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([key,value])=>key+"="+value).join("\n");
+  const secret=crypto.createHmac("sha256","WebAppData").update(TELEGRAM_BOT_TOKEN).digest();
+  const calculated=crypto.createHmac("sha256",secret).update(checkString).digest("hex");
+  const expected=Buffer.from(calculated,"hex"),actual=Buffer.from(receivedHash,"hex");
+  if(expected.length!==actual.length||!crypto.timingSafeEqual(expected,actual))return null;
+  const user=JSON.parse(params.get("user")||"null");
+  return user&&user.id?user:null;
+ }catch{return null;}
+}
+app.use("/api",(req,res,next)=>{
+ if(req.method!=="POST")return next();
+ if(TELEGRAM_BOT_TOKEN){
+  const user=verifyTelegramInitData(req.body?.initData);
+  if(!user)return res.status(401).json({error:"Не вдалося підтвердити обліковий запис Telegram. Перезапусти Mini App."});
+  req.body.playerId=String(user.id);
+  req.body.playerName=String(user.first_name||user.username||"Гравець").slice(0,40);
+ }else if(process.env.NODE_ENV==="production"){
+  return res.status(503).json({error:"Сервер потребує TELEGRAM_BOT_TOKEN. Додай токен бота в змінні середовища Render."});
+ }else if(!req.body?.playerId){
+  return res.status(401).json({error:"Не передано ідентифікатор гравця."});
+ }
+ if(req.path!=="/found"&&req.body?.kingdomId){
+  const w=getWorld(req.body.serverId),kingdom=w?.kingdoms.find(k=>k.id===req.body.kingdomId);
+  if(!kingdom||kingdom.playerId!==String(req.body.playerId))return res.status(403).json({error:"Немає прав керувати цією державою."});
+ }
+ next();
+});
 function event(w,text){w.events.unshift({id:crypto.randomUUID(),text,at:Date.now(),day:w.day});w.events=w.events.slice(0,100);}
 function tick(w){
- const now=Date.now(),days=Math.floor((now-w.lastTick)/DAY_MS);if(days<1)return;w.lastTick+=days*DAY_MS;
- for(const k of w.kingdoms){
-  k.taxRate=Number.isFinite(k.taxRate)?k.taxRate:10;k.happiness=Number.isFinite(k.happiness)?k.happiness:70;k.population=Math.max(100,Number(k.population)||0);k.smithyQueue=k.smithyQueue||[];k.recruitQueue=k.recruitQueue||[];
-  const region=w.regions.find(x=>x.owner===k.id),cityIds=Object.keys(cityRegion).filter(id=>cityRegion[id]===region?.id);for(const cityId of cityIds)ensureCityState(k,cityId);
-  for(let d=0;d<days;d++){
-   w.day++;
-   for(const [cityId,state] of Object.entries(k.cityStates||{})){state.construction=state.construction||[];for(const job of state.construction){job.remainingDays=Math.max(0,(job.remainingDays||1)-1);if(job.remainingDays===0&&!job.done){state.buildings.push(job.building);job.done=true;event(w,"🏗️ "+buildingNames[job.building]+" завершено у місті "+cityId+".");}}state.construction=state.construction.filter(job=>!job.done);state.farmFieldConstruction=state.farmFieldConstruction||[];for(const job of state.farmFieldConstruction){job.remainingDays=Math.max(0,job.remainingDays-1);if(job.remainingDays===0&&!job.done){state.farmFields.push({id:crypto.randomUUID(),crop:null,remainingDays:0});job.done=true;event(w,"🌾 Нове поле готове у місті "+cityId+".");}}state.farmFieldConstruction=state.farmFieldConstruction.filter(job=>!job.done);for(const job of state.animalPenConstruction){job.remainingDays=Math.max(0,job.remainingDays-1);if(job.remainingDays===0&&!job.done){state.animalPens.push({id:crypto.randomUUID(),species:job.species,animals:2,remainingDays:animalRules[job.species].days,breedingRemainingDays:14});job.done=true;event(w,"🐾 Новий тваринницький загін готовий у місті "+cityId+".");}}state.animalPenConstruction=state.animalPenConstruction.filter(job=>!job.done);}
-   for(const task of k.recruitQueue){if(task.remainingDays>0){task.remainingDays--;if(task.remainingDays===0){const state=ensureCityState(k,task.cityId);state.garrison[task.type]=(state.garrison[task.type]||0)+1;k.army[task.type]=(k.army[task.type]||0)+1;task.done=true;event(w,"⚔️ Навчання завершено: "+({infantry:"піхотинець",cavalry:"вершник",archer:"лучник"}[task.type])+" у місті "+task.cityId+".");}}}k.recruitQueue=k.recruitQueue.filter(task=>!task.done);
-   const capitalStock=ensureCityState(k,k.capital).resources;capitalStock.gold+=5+Math.floor(k.population/1000*k.taxRate*0.2);k.lastTaxIncome=Math.floor(k.population/1000*k.taxRate*0.2);
-   for(const cityId of cityIds){const state=ensureCityState(k,cityId),stock=state.resources,counts={farm:0,livestock:0,well:0,lumber:0,mine:0,smithy:0,stable:0};for(const building of state.buildings)counts[building]=(counts[building]||0)+1;
-    for(const pen of state.animalPens||[]){if(!pen.species||!animalRules[pen.species]||pen.animals<=0)continue;const rule=animalRules[pen.species];if(stock.food<pen.animals*rule.food||stock.water<pen.animals*rule.water)continue;stock.food-=pen.animals*rule.food;stock.water-=pen.animals*rule.water;pen.remainingDays=Math.max(0,(Number(pen.remainingDays)||rule.days)-1);if(pen.remainingDays===0){if(rule.output){stock[rule.output]=(stock[rule.output]||0)+pen.animals*rule.yield;event(w,"🐄 У місті "+cityId+" тварини дали продукцію: "+(pen.animals*rule.yield)+" од. "+rule.output+".");}pen.remainingDays=rule.days;}pen.breedingRemainingDays=Math.max(0,(Number.isFinite(pen.breedingRemainingDays)?pen.breedingRemainingDays:14)-1);if(pen.breedingRemainingDays===0){const pairs=Math.floor(pen.animals/2),room=Math.max(0,rule.capacity-pen.animals),born=Math.min(pairs,room);if(born>0){pen.animals+=born;event(w,"🐾 У місті "+cityId+" народилося "+born+" тварин виду "+rule.name+". Тепер у загоні: "+pen.animals+".");}pen.breedingRemainingDays=14;}}if(counts.farm>0){for(const field of state.farmFields){if(!field.crop)continue;const rule=cropRules[field.crop];if(!rule)continue;field.remainingDays=Math.max(0,(Number(field.remainingDays)||rule.days)-1);if(field.remainingDays===0){const total=rule.yield,sold=Math.floor(total*state.farmSellPercent/100),kept=total-sold;stock[field.crop]+=kept;stock.gold+=sold*rule.price;field.remainingDays=rule.days;event(w,"🌾 У місті "+cityId+" зібрано "+total+" од. "+cropNames[field.crop]+". Продано: "+sold+", залишено на складі: "+kept+".");}}}stock.bread+=0;stock.food+=counts.livestock*8;stock.water+=counts.well*20;stock.wood+=counts.lumber*8;stock.stone+=counts.mine*5;stock.iron+=counts.mine*3;
-    const soldiers=(state.garrison.infantry||0)+(state.garrison.cavalry||0)+(state.garrison.archer||0);stock.bread=Math.max(0,stock.bread-soldiers*3);stock.water=Math.max(0,stock.water-soldiers*2);stock.horses=Math.min(counts.stable*10,(stock.horses||0)+counts.stable);
-    let slots=counts.smithy;for(const task of k.smithyQueue){if(task.cityId!==cityId||slots<=0)continue;if(task.remainingDays>0){task.remainingDays--;slots--;if(task.remainingDays===0){stock[task.output]=(stock[task.output]||0)+task.yield;task.done=true;event(w,"⚒️ Кузня завершила: "+task.name+" у місті "+cityId+".");}}}
+ const now=Date.now(),elapsed=Math.floor((now-w.lastTick)/DAY_MS);
+ if(elapsed<1)return;
+ w.lastTick+=elapsed*DAY_MS;
+ for(let d=0;d<elapsed;d++){
+  w.day++;
+  for(const k of w.kingdoms){
+   k.taxRate=Number.isFinite(k.taxRate)?k.taxRate:10;
+   k.happiness=Number.isFinite(k.happiness)?k.happiness:70;
+   k.population=Math.max(100,Number(k.population)||0);
+   k.smithyQueue=Array.isArray(k.smithyQueue)?k.smithyQueue:[];
+   k.recruitQueue=Array.isArray(k.recruitQueue)?k.recruitQueue:[];
+   const region=w.regions.find(x=>x.owner===k.id);
+   const cityIds=Object.keys(cityRegion).filter(id=>cityRegion[id]===region?.id);
+   for(const cityId of cityIds)ensureCityState(k,cityId);
+   for(const [cityId,state] of Object.entries(k.cityStates||{})){
+    state.construction=state.construction||[];
+    for(const job of state.construction){
+     job.remainingDays=Math.max(0,(Number(job.remainingDays)||1)-1);
+     if(job.remainingDays===0&&!job.done){state.buildings.push(job.building);job.done=true;event(w,"🏗️ "+buildingNames[job.building]+" завершено у місті "+cityId+".");}
+    }
+    state.construction=state.construction.filter(job=>!job.done);
+    state.farmFieldConstruction=state.farmFieldConstruction||[];
+    for(const job of state.farmFieldConstruction){
+     job.remainingDays=Math.max(0,(Number(job.remainingDays)||0)-1);
+     if(job.remainingDays===0&&!job.done){state.farmFields.push({id:crypto.randomUUID(),crop:null,remainingDays:0});job.done=true;event(w,"🌾 Нове поле готове у місті "+cityId+".");}
+    }
+    state.farmFieldConstruction=state.farmFieldConstruction.filter(job=>!job.done);
+    state.animalPenConstruction=state.animalPenConstruction||[];
+    for(const job of state.animalPenConstruction){
+     job.remainingDays=Math.max(0,(Number(job.remainingDays)||0)-1);
+     if(job.remainingDays===0&&!job.done){state.animalPens.push({id:crypto.randomUUID(),species:job.species,animals:2,remainingDays:animalRules[job.species].days,breedingRemainingDays:14});job.done=true;event(w,"🐾 Новий тваринницький загін готовий у місті "+cityId+".");}
+    }
+    state.animalPenConstruction=state.animalPenConstruction.filter(job=>!job.done);
    }
-   k.smithyQueue=k.smithyQueue.filter(task=>!task.done);const foodAvailable=capitalStock.food>0,taxPenalty=k.taxRate<=5?1:k.taxRate<=15?0:k.taxRate<=25?-1:-2;capitalStock.food=Math.max(0,capitalStock.food-Math.max(1,Math.ceil(k.population/1000))*2);k.happiness=Math.max(0,Math.min(100,k.happiness+taxPenalty+(foodAvailable?0:-3)));
-   if(foodAvailable&&k.happiness>=60)k.population+=Math.max(1,Math.floor(k.population*0.0001));else if(!foodAvailable||k.happiness<35)k.population=Math.max(100,k.population-Math.max(1,Math.floor(k.population*0.00005)));
-   for(const state of Object.values(k.cityStates||{}))for(const key of Object.keys(defaultResources))state.resources[key]=Math.max(0,Math.floor(state.resources[key]||0));k.resources=capitalStock;refillInfiniteResources(k);
+   for(const task of k.recruitQueue){
+    if(task.remainingDays>0){task.remainingDays--;if(task.remainingDays===0){const state=ensureCityState(k,task.cityId);state.garrison[task.type]=(state.garrison[task.type]||0)+1;k.army[task.type]=(k.army[task.type]||0)+1;task.done=true;event(w,"⚔️ Навчання завершено: "+({infantry:"піхотинець",cavalry:"вершник",archer:"лучник"}[task.type])+" у місті "+task.cityId+".");}}
+   }
+   k.recruitQueue=k.recruitQueue.filter(task=>!task.done);
+   const capitalStock=ensureCityState(k,k.capital).resources;
+   capitalStock.gold+=5+Math.floor(k.population/1000*k.taxRate*0.2);
+   k.lastTaxIncome=Math.floor(k.population/1000*k.taxRate*0.2);
+   for(const cityId of cityIds){
+    const state=ensureCityState(k,cityId),stock=state.resources;
+    const counts={farm:0,livestock:0,well:0,lumber:0,mine:0,smithy:0,barracks:0,stable:0};
+    for(const building of state.buildings)counts[building]=(counts[building]||0)+1;
+    for(const pen of state.animalPens||[]){
+     if(!pen.species||!animalRules[pen.species]||pen.animals<=0)continue;
+     const rule=animalRules[pen.species];
+     const fed=stock.food>=pen.animals*rule.food&&stock.water>=pen.animals*rule.water;
+     if(fed){
+      stock.food-=pen.animals*rule.food;
+      stock.water-=pen.animals*rule.water;
+      pen.remainingDays=Math.max(0,(Number(pen.remainingDays)||rule.days)-1);
+      if(pen.remainingDays===0){
+       if(rule.output){stock[rule.output]=(stock[rule.output]||0)+pen.animals*rule.yield;event(w,"🐄 У місті "+cityId+" тварини дали продукцію: "+(pen.animals*rule.yield)+" од. "+rule.output+".");}
+       pen.remainingDays=rule.days;
+      }
+     }
+     pen.breedingRemainingDays=Math.max(0,(Number.isFinite(pen.breedingRemainingDays)?pen.breedingRemainingDays:14)-1);
+     if(pen.breedingRemainingDays===0){
+      const pairs=Math.floor(pen.animals/2),room=Math.max(0,rule.capacity-pen.animals),born=Math.min(pairs,room);
+      if(born>0){
+       pen.animals+=born;
+       if(pen.species==="horse")stock.horses=(stock.horses||0)+born;
+       event(w,"🐾 У місті "+cityId+" народилося "+born+" тварин виду "+rule.name+". Тепер у загоні: "+pen.animals+".");
+      }
+      pen.breedingRemainingDays=14;
+     }
+    }
+    if(counts.farm>0){
+     for(const field of state.farmFields){
+      if(!field.crop)continue;
+      const rule=cropRules[field.crop];if(!rule)continue;
+      field.remainingDays=Math.max(0,(Number(field.remainingDays)||rule.days)-1);
+      if(field.remainingDays===0){
+       const total=rule.yield,sold=Math.floor(total*state.farmSellPercent/100),kept=total-sold;
+       stock[field.crop]=(stock[field.crop]||0)+kept;stock.gold+=sold*rule.price;field.remainingDays=rule.days;
+       event(w,"🌾 У місті "+cityId+" зібрано "+total+" од. "+cropNames[field.crop]+". Продано: "+sold+", залишено на складі: "+kept+".");
+      }
+     }
+    }
+    stock.food+=(counts.livestock||0)*8;
+    stock.water+=(counts.well||0)*20;
+    stock.wood+=(counts.lumber||0)*8;
+    stock.stone+=(counts.mine||0)*5;
+    stock.iron+=(counts.mine||0)*3;
+    const soldiers=(state.garrison.infantry||0)+(state.garrison.cavalry||0)+(state.garrison.archer||0);
+    stock.bread=Math.max(0,stock.bread-soldiers*3);
+    stock.water=Math.max(0,stock.water-soldiers*2);
+    let slots=counts.smithy;
+    for(const task of k.smithyQueue){
+     if(task.cityId!==cityId||slots<=0)continue;
+     if(task.remainingDays>0){task.remainingDays--;slots--;if(task.remainingDays===0){stock[task.output]=(stock[task.output]||0)+task.yield;task.done=true;event(w,"⚒️ Кузня завершила: "+task.name+" у місті "+cityId+".");}}
+    }
+   }
+   k.smithyQueue=k.smithyQueue.filter(task=>!task.done);
+   const foodAvailable=capitalStock.food>0;
+   const taxPenalty=k.taxRate<=5?1:k.taxRate<=15?0:k.taxRate<=25?-1:-2;
+   capitalStock.food=Math.max(0,capitalStock.food-Math.max(1,Math.ceil(k.population/1000))*2);
+   k.happiness=Math.max(0,Math.min(100,k.happiness+taxPenalty+(foodAvailable?0:-3)));
+   if(foodAvailable&&k.happiness>=60)k.population+=Math.max(1,Math.floor(k.population*0.0001));
+   else if(!foodAvailable||k.happiness<35)k.population=Math.max(100,k.population-Math.max(1,Math.floor(k.population*0.00005)));
+   for(const state of Object.values(k.cityStates||{}))for(const key of Object.keys(defaultResources))state.resources[key]=Math.max(0,Math.floor(Number(state.resources[key])||0));
+   k.resources=capitalStock;
   }
-  event(w,"📅 День "+w.day+": податки держави "+k.name+" принесли "+(k.lastTaxIncome||0)+" золота; населення — "+k.population+".");
+  for(const k of w.kingdoms)event(w,"📅 День "+w.day+": держава "+k.name+" — населення "+k.population+".");
  }
 }
 app.get("/api/health",(_,r)=>r.json({ok:true,game:"REVENOR",servers:Object.keys(worlds)}));
 app.get("/api/world",(q,r)=>{const w=getWorld(q.query.serverId);if(!w)return r.status(400).json({error:"Обери сервер 1, 2 або 3."});tick(w);r.json(w);});
 app.post("/api/found",(q,r)=>{const {serverId,regionId,name,playerId,playerName}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер 1, 2 або 3."});if(!regionId||!name||!playerId)return r.status(400).json({error:"Заповни всі поля."});if(String(name).trim().length<2||String(name).trim().length>24)return r.status(400).json({error:"Назва має містити 2–24 символи."});if(w.kingdoms.some(k=>k.playerId===String(playerId)))return r.status(409).json({error:"Ти вже заснував державу на цьому сервері."});const region=w.regions.find(x=>x.id===regionId);if(!region)return r.status(404).json({error:"Регіон не знайдено."});if(region.owner)return r.status(409).json({error:"Регіон уже зайнятий."});const kingdom={id:crypto.randomUUID(),name:String(name).trim(),playerId:String(playerId),playerName:String(playerName||"Гравець").trim().slice(0,40),flag:"👑",capital:region.id,population:region.population,taxRate:10,happiness:70,lastTaxIncome:0,resources:{...defaultResources},army:{infantry:0,cavalry:0,archer:0},smithyQueue:[],recruitQueue:[],cityStates:Object.fromEntries(Object.keys(cityRegion).filter(id=>cityRegion[id]===region.id).map(id=>[id,{buildings:id===region.id?["farm"]:[],construction:[],garrison:{infantry:0,cavalry:0,archer:0},resources:Object.fromEntries(Object.keys(defaultResources).map(key=>[key,id===region.id?defaultResources[key]:0]))}]))};kingdom.resources=kingdom.cityStates[region.id].resources;refillInfiniteResources(kingdom);region.owner=kingdom.id;w.kingdoms.push(kingdom);event(w,"👑 "+kingdom.name+" заснувала державу в регіоні "+region.name+".");r.status(201).json({kingdom,world:w});});
-app.post("/api/farm/animal-pen",(q,r)=>{const {serverId,kingdomId,cityId,action,penId,species}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const k=w.kingdoms.find(x=>x.id===kingdomId),region=k&&w.regions.find(x=>x.owner===k.id);if(!k||!region||cityRegion[cityId]!==region.id)return r.status(403).json({error:"Це місто не належить твоїй державі."});const state=ensureCityState(k,cityId);if(action==="build"){if(!animalRules[species])return r.status(400).json({error:"Спочатку обери вид тварин для нового загону."});const limit=cityId===k.capital?20:15;if(state.animalPens.length+(state.animalPenConstruction||[]).length>=limit)return r.status(409).json({error:"Досягнуто ліміт загонів: "+limit+"."});for(const [key,n] of Object.entries(animalPenCost))if((state.resources[key]||0)<n)return r.status(400).json({error:"Недостатньо ресурсів для нового загону."});if(!INFINITE_RESOURCES)for(const [key,n] of Object.entries(animalPenCost))state.resources[key]-=n;state.animalPenConstruction=state.animalPenConstruction||[];state.animalPenConstruction.push({id:crypto.randomUUID(),species,remainingDays:10,done:false});event(w,"🚧 У місті "+cityId+" розпочато будівництво загону для: "+animalRules[species].name+" (10 днів). Після завершення з’являться 2 тварини.");}else if(action==="select"){const pen=state.animalPens.find(x=>x.id===penId);if(!pen)return r.status(404).json({error:"Загін не знайдено."});if(!animalRules[species])return r.status(400).json({error:"Обери вид тварин."});if(pen.species&&pen.species!==species)return r.status(409).json({error:"Вид тварин у загоні вже визначено."});if(!pen.species){pen.species=species;pen.animals=2;pen.remainingDays=animalRules[species].days;pen.breedingRemainingDays=5;event(w,"🐾 У місті "+cityId+" відкрито загін для: "+animalRules[species].name+". Початкове поголів’я — 2.");}}else return r.status(400).json({error:"Невідома дія."});r.json({kingdom:k,world:w});});
-app.post("/api/farm/field/buy",(q,r)=>{const {serverId,kingdomId,cityId}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const k=w.kingdoms.find(x=>x.id===kingdomId),region=k&&w.regions.find(x=>x.owner===k.id);if(!k||!region||cityRegion[cityId]!==region.id)return r.status(403).json({error:"Це місто не належить твоїй державі."});const state=ensureCityState(k,cityId);const limit=cityId===k.capital?25:20;state.farmFieldConstruction=state.farmFieldConstruction||[];if(state.farmFields.length+state.farmFieldConstruction.length>=limit)return r.status(409).json({error:"Досягнуто ліміт полів: "+limit+"."});if(!INFINITE_RESOURCES&&(state.resources.gold||0)<30)return r.status(400).json({error:"Потрібно 30 золота для нового поля."});if(!INFINITE_RESOURCES)state.resources.gold-=30;state.farmFieldConstruction.push({id:crypto.randomUUID(),remainingDays:3,done:false});event(w,"🚧 У місті "+cityId+" розпочато будівництво нового поля (3 дні).");r.json({kingdom:k,world:w});});
-app.post("/api/farm/field", (q,r)=>{const {serverId,kingdomId,cityId,crop}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const k=w.kingdoms.find(x=>x.id===kingdomId),region=k&&w.regions.find(x=>x.owner===k.id);if(!k||!region||cityRegion[cityId]!==region.id)return r.status(403).json({error:"Це місто не належить твоїй державі."});const state=ensureCityState(k,cityId);if(!cropRules[crop])return r.status(400).json({error:"Обери культуру."});const field=state.farmFields.find(x=>x.id===q.body.fieldId);if(!field)return r.status(404).json({error:"Поле не знайдено."});field.crop=crop;field.remainingDays=cropRules[crop].days;event(w,"🌱 У місті "+cityId+" на полі розпочато вирощування: "+cropNames[crop]+".");r.json({kingdom:k,world:w});});
-app.post("/api/farm/sell", (q,r)=>{const {serverId,kingdomId,cityId,percent}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const k=w.kingdoms.find(x=>x.id===kingdomId),region=k&&w.regions.find(x=>x.owner===k.id);const n=Number(percent);if(!k||!region||cityRegion[cityId]!==region.id)return r.status(403).json({error:"Це місто не належить твоїй державі."});if(!Number.isInteger(n)||n<0||n>100)return r.status(400).json({error:"Відсоток має бути від 0 до 100."});const state=ensureCityState(k,cityId);state.farmSellPercent=n;event(w,"📦 У місті "+cityId+" встановлено продаж урожаю: "+n+"%.");r.json({kingdom:k,world:w});});
+app.post("/api/farm/animal-pen",(q,r)=>{const {serverId,kingdomId,cityId,action,penId,species}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const k=w.kingdoms.find(x=>x.id===kingdomId),region=k&&w.regions.find(x=>x.owner===k.id);if(!k||!region||cityRegion[cityId]!==region.id)return r.status(403).json({error:"Це місто не належить твоїй державі."});const state=ensureCityState(k,cityId);if(!state.buildings.includes("livestock"))return r.status(400).json({error:"Спочатку побудуй тваринницьку ферму в цьому місті."});if(action==="build"){if(!animalRules[species])return r.status(400).json({error:"Спочатку обери вид тварин для нового загону."});const limit=cityId===k.capital?20:15;if(state.animalPens.length+(state.animalPenConstruction||[]).length>=limit)return r.status(409).json({error:"Досягнуто ліміт загонів: "+limit+"."});for(const [key,n] of Object.entries(animalPenCost))if((state.resources[key]||0)<n)return r.status(400).json({error:"Недостатньо ресурсів для нового загону."});if(!INFINITE_RESOURCES)for(const [key,n] of Object.entries(animalPenCost))state.resources[key]-=n;state.animalPenConstruction=state.animalPenConstruction||[];state.animalPenConstruction.push({id:crypto.randomUUID(),species,remainingDays:10,done:false});event(w,"🚧 У місті "+cityId+" розпочато будівництво загону для: "+animalRules[species].name+" (10 днів). Після завершення з’являться 2 тварини.");}else if(action==="select"){const pen=state.animalPens.find(x=>x.id===penId);if(!pen)return r.status(404).json({error:"Загін не знайдено."});if(!animalRules[species])return r.status(400).json({error:"Обери вид тварин."});if(pen.species&&pen.species!==species)return r.status(409).json({error:"Вид тварин у загоні вже визначено."});if(!pen.species){pen.species=species;pen.animals=2;pen.remainingDays=animalRules[species].days;pen.breedingRemainingDays=14;event(w,"🐾 У місті "+cityId+" відкрито загін для: "+animalRules[species].name+". Початкове поголів’я — 2.");}}else return r.status(400).json({error:"Невідома дія."});r.json({kingdom:k,world:w});});
+app.post("/api/farm/field/buy",(q,r)=>{const {serverId,kingdomId,cityId}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const k=w.kingdoms.find(x=>x.id===kingdomId),region=k&&w.regions.find(x=>x.owner===k.id);if(!k||!region||cityRegion[cityId]!==region.id)return r.status(403).json({error:"Це місто не належить твоїй державі."});const state=ensureCityState(k,cityId);if(!state.buildings.includes("farm"))return r.status(400).json({error:"Спочатку побудуй ферму рослинництва в цьому місті."});const limit=cityId===k.capital?25:20;state.farmFieldConstruction=state.farmFieldConstruction||[];if(state.farmFields.length+state.farmFieldConstruction.length>=limit)return r.status(409).json({error:"Досягнуто ліміт полів: "+limit+"."});if(!INFINITE_RESOURCES&&(state.resources.gold||0)<30)return r.status(400).json({error:"Потрібно 30 золота для нового поля."});if(!INFINITE_RESOURCES)state.resources.gold-=30;state.farmFieldConstruction.push({id:crypto.randomUUID(),remainingDays:3,done:false});event(w,"🚧 У місті "+cityId+" розпочато будівництво нового поля (3 дні).");r.json({kingdom:k,world:w});});
+app.post("/api/farm/field", (q,r)=>{const {serverId,kingdomId,cityId,crop}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const k=w.kingdoms.find(x=>x.id===kingdomId),region=k&&w.regions.find(x=>x.owner===k.id);if(!k||!region||cityRegion[cityId]!==region.id)return r.status(403).json({error:"Це місто не належить твоїй державі."});const state=ensureCityState(k,cityId);if(!state.buildings.includes("farm"))return r.status(400).json({error:"Спочатку побудуй ферму рослинництва в цьому місті."});if(!cropRules[crop])return r.status(400).json({error:"Обери культуру."});const field=state.farmFields.find(x=>x.id===q.body.fieldId);if(!field)return r.status(404).json({error:"Поле не знайдено."});field.crop=crop;field.remainingDays=cropRules[crop].days;event(w,"🌱 У місті "+cityId+" на полі розпочато вирощування: "+cropNames[crop]+".");r.json({kingdom:k,world:w});});
+app.post("/api/farm/sell", (q,r)=>{const {serverId,kingdomId,cityId,percent}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const k=w.kingdoms.find(x=>x.id===kingdomId),region=k&&w.regions.find(x=>x.owner===k.id);const n=Number(percent);if(!k||!region||cityRegion[cityId]!==region.id)return r.status(403).json({error:"Це місто не належить твоїй державі."});if(!Number.isInteger(n)||n<0||n>100)return r.status(400).json({error:"Відсоток має бути від 0 до 100."});const state=ensureCityState(k,cityId);if(!state.buildings.includes("farm"))return r.status(400).json({error:"Спочатку побудуй ферму рослинництва в цьому місті."});state.farmSellPercent=n;event(w,"📦 У місті "+cityId+" встановлено продаж урожаю: "+n+"%.");r.json({kingdom:k,world:w});});
 app.post("/api/tax",(q,r)=>{const {serverId,kingdomId,rate}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});const k=w.kingdoms.find(x=>x.id===kingdomId);const n=Number(rate);if(!k||!Number.isInteger(n)||n<0||n>30)return r.status(400).json({error:"Податок має бути цілим числом від 0 до 30%."});k.taxRate=n;event(w,"📜 "+k.name+" встановила податок на рівні "+n+"%.");r.json({kingdom:k,world:w});});
 app.post("/api/build",(q,r)=>{const {serverId,kingdomId,playerId,cityId,building}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const cost=costs[building],k=w.kingdoms.find(x=>x.id===kingdomId)||w.kingdoms.find(x=>x.playerId===playerId),region=k&&w.regions.find(x=>x.owner===k.id);if(!cost)return r.status(400).json({error:"Невідома споруда: "+String(building)+". Онови гру та спробуй ще раз."});if(!k)return r.status(404).json({error:"Державу не знайдено на цьому сервері. Перезайди на сервер."});if(!cityId||!cityRegion[cityId])return r.status(400).json({error:"Місто не розпізнано. Закрий вікно міста та відкрий його знову."});if(!region||cityRegion[cityId]!==region.id)return r.status(403).json({error:"Це місто не належить твоїй державі. Будувати можна лише у власних містах."});if(!k.cityStates)k.cityStates={};if(!k.cityStates[cityId])k.cityStates[cityId]={buildings:[],construction:[],garrison:{infantry:0,cavalry:0,archer:0}};const state=ensureCityState(k,cityId),stock=state.resources;if(building==="barracks"||building==="stable"){const limit=cityId===k.capital?6:3,total=state.buildings.filter(x=>x===building).length+state.construction.filter(job=>job.building===building).length;if(total>=limit)return r.status(409).json({error:"Досягнуто ліміт: "+limit+" споруд цього типу для міста."});}if(building==="smithy"&&(state.buildings.includes("smithy")||state.construction.some(job=>job.building==="smithy")))return r.status(409).json({error:"У цьому місті вже є кузня або вона будується."});if(state.buildings.length+state.construction.length>=12)return r.status(409).json({error:"У місті вже немає місця для нових споруд."});for(const [key,n] of Object.entries(cost))if((stock[key]||0)<n)return r.status(400).json({error:"На складі цього міста недостатньо ресурсів для будівництва."});if(!INFINITE_RESOURCES)for(const [key,n] of Object.entries(cost))stock[key]-=n;const days=buildingDays[building];state.construction.push({id:crypto.randomUUID(),building,remainingDays:days,totalDays:days,startedDay:w.day});event(w,"🚧 "+k.name+" розпочала будівництво: "+buildingNames[building]+" ("+days+" дн.) у місті "+cityId+".");r.json({kingdom:k,world:w});});
+app.post("/api/horse/buy",(q,r)=>{const {serverId,kingdomId,cityId}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const k=w.kingdoms.find(x=>x.id===kingdomId),region=k&&w.regions.find(x=>x.owner===k.id);if(!k||!region||cityRegion[cityId]!==region.id)return r.status(403).json({error:"Купувати коней можна лише у своєму місті."});const state=ensureCityState(k,cityId);if(!state.buildings.includes("stable"))return r.status(400).json({error:"Спочатку побудуй кінницю у цьому місті."});if((state.resources.gold||0)<15)return r.status(400).json({error:"Для купівлі коня потрібно 15 золотих."});state.resources.gold-=15;state.resources.horses=(state.resources.horses||0)+1;event(w,"🐎 "+k.name+" придбала коня за 15 золотих у місті "+cityId+".");r.json({kingdom:k,world:w});});
 app.post("/api/smithy/queue",(q,r)=>{const {serverId,kingdomId,cityId,item,amount}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const k=w.kingdoms.find(x=>x.id===kingdomId),region=k&&w.regions.find(x=>x.owner===k.id),state=k?.cityStates?.[cityId],recipe=smithyRecipes[item],n=Math.floor(Number(amount));if(!k||!region||cityRegion[cityId]!==region.id||!state?.buildings?.includes("smithy"))return r.status(403).json({error:"Спочатку побудуй кузню у цьому місті."});if(!recipe||!Number.isInteger(n)||n<1||n>100)return r.status(400).json({error:"Обери виріб і кількість від 1 до 100."});const stock=ensureCityState(k,cityId).resources,iron=recipe.iron*n,wood=recipe.wood*n;if((stock.iron||0)<iron||(stock.wood||0)<wood)return r.status(400).json({error:"На складі цього міста недостатньо заліза або деревини."});if(!INFINITE_RESOURCES){stock.iron-=iron;stock.wood-=wood;}k.smithyQueue=k.smithyQueue||[];for(let i=0;i<n;i++)k.smithyQueue.push({id:crypto.randomUUID(),cityId,item,name:recipe.name,output:recipe.output,yield:recipe.yield,remainingDays:recipe.days});event(w,"⚒️ "+k.name+" поставила в чергу кузні: "+recipe.name+" ×"+n+".");r.json({kingdom:k,world:w});});
 app.post("/api/recruit",(q,r)=>{const {serverId,kingdomId,cityId,type,amount}=q.body||{},w=getWorld(serverId);if(!w)return r.status(400).json({error:"Обери сервер."});tick(w);const k=w.kingdoms.find(x=>x.id===kingdomId),n=Math.floor(Number(amount)),region=k&&w.regions.find(x=>x.owner===k.id);if(!k||!region||cityRegion[cityId]!==region.id||!["infantry","cavalry","archer"].includes(type)||!Number.isFinite(n)||n<1||n>(INFINITE_TROOPS?999999999:100))return r.status(400).json({error:"Наймати військо можна лише у своєму місті. Перевір кількість."});if(!k.cityStates)k.cityStates={};if(!k.cityStates[cityId])k.cityStates[cityId]={buildings:[],garrison:{infantry:0,cavalry:0,archer:0}};const state=ensureCityState(k,cityId),stock=state.resources,buildings=state.buildings||[],garrison=state.garrison||(state.garrison={infantry:0,cavalry:0,archer:0});garrison.archer=garrison.archer||0;const barracks=buildings.filter(x=>x==="barracks").length,stables=buildings.filter(x=>x==="stable").length;if(INFINITE_TROOPS){garrison[type]=(garrison[type]||0)+n;k.army[type]=(k.army[type]||0)+n;event(w,"⚔️ Миттєво додано "+n+" "+({infantry:"піхотинців",cavalry:"вершників",archer:"лучників"}[type])+" до гарнізону міста "+cityId+".");r.json({kingdom:k,world:w});return;}if(type==="infantry"&&(!barracks||garrison.infantry+n>barracks*30))return r.status(400).json({error:"Потрібні казарми. Одна казарма вміщує 30 піхотинців."});if(type==="archer"&&(!barracks||garrison.archer+n>barracks*30))return r.status(400).json({error:"Для лучників потрібні казарми. Одна казарма вміщує 30 лучників."});if(type==="cavalry"&&(!stables||garrison.cavalry+n>stables*10))return r.status(400).json({error:"Потрібна кінниця. Одна кінниця вміщує 10 вершників."});const pending=k.recruitQueue||[],trainingDays={infantry:2,cavalry:4,archer:3};const pendingCount=pending.filter(t=>t.cityId===cityId&&t.type===type).length;if(type==="infantry"&&garrison.infantry+pendingCount+n>barracks*30)return r.status(400).json({error:"Перевищено місткість казарм з урахуванням навчання."});if(type==="archer"&&garrison.archer+pendingCount+n>barracks*30)return r.status(400).json({error:"Перевищено місткість казарм з урахуванням навчання."});if(type==="cavalry"&&garrison.cavalry+pendingCount+n>stables*10)return r.status(400).json({error:"Перевищено місткість кінниці з урахуванням навчання."});const costs={infantry:{gold:20,bread:10,iron:5,swords:1,helmets:1,armor:1},cavalry:{gold:50,bread:20,iron:10,horses:1,spears:1,shields:1,helmets:1,armor:1},archer:{gold:30,bread:10,iron:3,bows:1,arrows:10,helmets:1}};const cost=costs[type];for(const [key,v] of Object.entries(cost))if((stock[key]||0)<v*n)return r.status(400).json({error:"На складі цього міста недостатньо ресурсів для найму."});if(!INFINITE_RESOURCES)for(const [key,v] of Object.entries(cost))stock[key]-=v*n;k.recruitQueue=k.recruitQueue||[];for(let i=0;i<n;i++)k.recruitQueue.push({id:crypto.randomUUID(),cityId,type,remainingDays:trainingDays[type]});event(w,"🎓 "+k.name+" розпочала навчання "+n+" "+({infantry:"піхотинців",cavalry:"вершників",archer:"лучників"}[type])+" ("+trainingDays[type]+" дн.) у місті "+cityId+".");r.json({kingdom:k,world:w});});
 
