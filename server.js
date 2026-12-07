@@ -6,7 +6,7 @@ const costs={farm:{wood:50,stone:50,gold:50},livestock:{wood:45,stone:15},well:{
 const buildingNames={farm:"Ферма рослинництва",livestock:"Тваринницька ферма",well:"Колодязь",lumber:"Лісопилка",mine:"Шахта",smithy:"Кузня",barracks:"Казарми",stable:"Кінниця"};
 const DAY_MS=3000;
 const INFINITE_RESOURCES=false;
-const INFINITE_TROOPS=false;
+const INFINITE_TROOPS=true;
 const INFINITE_AMOUNT=999999999;
 function refillInfiniteResources(k){if(!INFINITE_RESOURCES)return;for(const state of Object.values(k.cityStates||{})){state.resources=state.resources||{};for(const key of Object.keys(defaultResources))state.resources[key]=INFINITE_AMOUNT;}if(k.cityStates?.[k.capital])k.resources=k.cityStates[k.capital].resources;}
 const defaultResources={gold:500,food:300,bread:300,water:500,wood:200,stone:150,iron:100,horses:0,wheat:0,barley:0,vegetables:0,milk:0,wool:0,meat:0,swords:0,helmets:0,armor:0,spears:0,shields:0,bows:0,arrows:0};
