@@ -5,17 +5,23 @@ const cityRegion={vald:"vald",vald2:"vald",vald3:"vald",elm:"elm",elm2:"elm",elm
 const costs={farm:{wood:50,stone:50,gold:50},livestock:{wood:45,stone:15},well:{wood:25,stone:15},lumber:{wood:30,stone:10},smithy:{wood:45,stone:30,iron:10},barracks:{wood:60,stone:50,iron:15},stable:{wood:55,stone:25}};
 const buildingNames={farm:"Ферма рослинництва",livestock:"Тваринницька ферма",well:"Колодязь",lumber:"Лісопилка",smithy:"Кузня",barracks:"Казарми",stable:"Кінниця"};
 const DAY_MS=3000;
-const MINE_REGIONS=["vald","elm","rav","nord","grey","lorn","crown","arden"];
+const MINE_REGIONS=["vald","elm","rav","nord","grey","lorn","crown","arden","south","sea","tarn","east","eld"];
 const mineCoordinates={
- // Вальден — гірський регіон, тому тут три шахти.
- vald:[[103,252],[111,248],[121,250]],
+ // Гірські регіони: Равенгард, Нордвік і Східний Замок — по три шахти.
+ // В усіх інших регіонах — по дві. Координати фіксовані.
+ vald:[[103,252],[111,248]],
  elm:[[73,132],[81,128]],
- rav:[[112,43],[145,48]],
- nord:[[193,82],[229,88]],
+ rav:[[112,43],[145,48],[181,42]],
+ nord:[[193,82],[229,88],[269,76]],
  grey:[[103,314],[111,310]],
  lorn:[[198,267],[206,263]],
  crown:[[294,247],[302,243]],
- arden:[[227,212],[235,208]]
+ arden:[[227,212],[235,208]],
+ south:[[58,207],[76,222]],
+ sea:[[326,190],[349,203]],
+ tarn:[[132,177],[165,198]],
+ east:[[338,116],[323,136],[370,150]],
+ eld:[[382,159],[405,174]]
 };
 function createMines(){return MINE_REGIONS.flatMap(regionId=>mineCoordinates[regionId].map(([x,y],index)=>({id:regionId+"-mine-"+(index+1),regionId,x,y,owner:null,level:1,working:index<4})));}
 const INFINITE_RESOURCES=false;
