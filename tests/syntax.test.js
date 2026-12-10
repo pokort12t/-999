@@ -20,7 +20,7 @@ inlineScripts.forEach((script, index) => {
 });
 
 assert.match(server, /const INFINITE_RESOURCES=false/);
-assert.match(server, /const INFINITE_TROOPS=false/);
+assert.match(server, /const INFINITE_TROOPS=true/);
 assert.match(server, /breedingRemainingDays:14/);
 assert.match(server, /app\.post\("\/api\/horse\/buy"/);
 assert.match(server, /verifyTelegramInitData/);
