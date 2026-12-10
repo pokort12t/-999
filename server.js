@@ -2,8 +2,8 @@ const express=require("express"),path=require("node:path"),crypto=require("node:
 const app=express();app.use(express.json({limit:"256kb"}));app.use(express.static(path.join(__dirname,"public")));
 const defs=[["vald","Вальден",12000],["elm","Ельмарк",9500],["rav","Равенгард",15000],["nord","Нордвік",8000],["grey","Сірі Землі",7000],["lorn","Лорнія",18000],["crown","Коронні Долини",22000],["arden","Арден",11000],["south","Південний Берег",14000],["sea","Морська Марка",9000],["tarn","Тарнія",13000],["east","Східні Межі",6500],["eld","Ельдоранія",10000]];
 const cityRegion={vald:"vald",vald2:"vald",vald3:"vald",elm:"elm",elm2:"elm",elm3:"elm",rav:"rav",rav2:"rav",rav3:"rav",nord:"nord",nord2:"nord",nord3:"nord",grey:"grey",grey2:"grey",grey3:"grey",lorn:"lorn",lorn2:"lorn",lorn3:"lorn",crown:"crown",crown2:"crown",crown3:"crown",arden:"arden",arden2:"arden",arden3:"arden",south:"south",south2:"south",south3:"south",sea:"sea",sea2:"sea",sea3:"sea",tarn:"tarn",tarn2:"tarn",tarn3:"tarn",east:"east",east2:"east",east3:"east"};
-const costs={farm:{wood:50,stone:50,gold:50},livestock:{wood:45,stone:15},well:{wood:25,stone:15},lumber:{wood:30,stone:10},mine:{wood:50,stone:35},smithy:{wood:45,stone:30,iron:10},barracks:{wood:60,stone:50,iron:15},stable:{wood:55,stone:25}};
-const buildingNames={farm:"Ферма рослинництва",livestock:"Тваринницька ферма",well:"Колодязь",lumber:"Лісопилка",mine:"Шахта",smithy:"Кузня",barracks:"Казарми",stable:"Кінниця"};
+const costs={farm:{wood:50,stone:50,gold:50},livestock:{wood:45,stone:15},well:{wood:25,stone:15},lumber:{wood:30,stone:10},smithy:{wood:45,stone:30,iron:10},barracks:{wood:60,stone:50,iron:15},stable:{wood:55,stone:25}};
+const buildingNames={farm:"Ферма рослинництва",livestock:"Тваринницька ферма",well:"Колодязь",lumber:"Лісопилка",smithy:"Кузня",barracks:"Казарми",stable:"Кінниця"};
 const DAY_MS=3000;
 const MINE_REGIONS=["rav","nord","east"];
 const mineCoordinates={rav:[[112,43],[145,48],[181,42],[222,66],[107,91],[145,132],[193,151],[232,169]],nord:[[193,82],[229,88],[269,76],[310,92],[190,126],[229,163],[278,190],[322,207]],east:[[291,43],[329,49],[365,65],[407,78],[288,103],[327,133],[372,158],[421,173]]};
@@ -14,7 +14,7 @@ const INFINITE_AMOUNT=999999999;
 function refillInfiniteResources(k){if(!INFINITE_RESOURCES)return;for(const state of Object.values(k.cityStates||{})){state.resources=state.resources||{};for(const key of Object.keys(defaultResources))state.resources[key]=INFINITE_AMOUNT;}if(k.cityStates?.[k.capital])k.resources=k.cityStates[k.capital].resources;}
 const defaultResources={gold:500,food:300,bread:300,water:500,wood:200,stone:150,iron:100,ironOre:0,goldOre:0,horses:0,wheat:0,barley:0,vegetables:0,milk:0,wool:0,meat:0,swords:0,helmets:0,armor:0,spears:0,shields:0,bows:0,arrows:0};
 function ensureCityState(k,cityId){if(!k.cityStates)k.cityStates={};if(!k.cityStates[cityId])k.cityStates[cityId]={buildings:[],construction:[],garrison:{infantry:0,cavalry:0,archer:0},resources:Object.fromEntries(Object.keys(defaultResources).map(key=>[key,0]))};const state=k.cityStates[cityId];state.buildings=state.buildings||[];if(cityId===k.capital&&!state.buildings.includes("farm"))state.buildings.push("farm");state.construction=state.construction||[];state.garrison=state.garrison||{infantry:0,cavalry:0,archer:0};state.resources=state.resources||Object.fromEntries(Object.keys(defaultResources).map(key=>[key,0]));state.farmFields=Array.isArray(state.farmFields)?state.farmFields:[{id:"initial",crop:null,remainingDays:0}];state.farmFieldConstruction=Array.isArray(state.farmFieldConstruction)?state.farmFieldConstruction:[];state.animalPens=Array.isArray(state.animalPens)?state.animalPens:[{id:"animal-initial",species:null,animals:0,remainingDays:0}];state.animalPenConstruction=Array.isArray(state.animalPenConstruction)?state.animalPenConstruction:[];state.farmSellPercent=Number.isInteger(state.farmSellPercent)?Math.max(0,Math.min(100,state.farmSellPercent)):0;for(const key of Object.keys(defaultResources))if(!Number.isFinite(state.resources[key]))state.resources[key]=0;return state;}
-const buildingDays={farm:3,livestock:10,well:2,lumber:3,mine:5,smithy:5,barracks:4,stable:4};
+const buildingDays={farm:3,livestock:10,well:2,lumber:3,smithy:5,barracks:4,stable:4};
 const cropRules={wheat:{days:10,yield:40,price:2},barley:{days:10,yield:40,price:2},vegetables:{days:8,yield:40,price:2}};
 const cropNames={wheat:"пшениця",barley:"ячмінь",vegetables:"овочі"};
 const animalRules={cow:{name:"корова",capacity:10,days:7,output:"milk",yield:2,food:2,water:2},sheep:{name:"вівця",capacity:15,days:10,output:"wool",yield:5,food:1,water:1},pig:{name:"свиня",capacity:15,days:14,output:"meat",yield:200,food:2,water:1},horse:{name:"кінь",capacity:10,days:30,output:null,yield:0,food:3,water:3}};
@@ -77,7 +77,7 @@ function tick(w){
    k.lastTaxIncome=Math.floor(k.population/1000*k.taxRate*0.2);
    for(const cityId of cityIds){
     const state=ensureCityState(k,cityId),stock=state.resources;
-    const counts={farm:0,livestock:0,well:0,lumber:0,mine:0,smithy:0,barracks:0,stable:0};
+    const counts={farm:0,livestock:0,well:0,lumber:0,smithy:0,barracks:0,stable:0};
     for(const building of state.buildings)counts[building]=(counts[building]||0)+1;
     for(const pen of state.animalPens||[]){
      if(!pen.species||!animalRules[pen.species]||pen.animals<=0)continue;
