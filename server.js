@@ -23,6 +23,7 @@ const mineCoordinates={
  east:[[338,116],[323,136],[370,150]],
  eld:[[382,159],[405,174]]
 };
+function mineStorageCapacity(level){return level===1?500:level===2?750:1000;}
 function createMines(){return MINE_REGIONS.flatMap(regionId=>mineCoordinates[regionId].map(([x,y],index)=>({id:regionId+"-mine-"+(index+1),regionId,x,y,owner:null,level:1,working:index<4,resources:{stone:0,ironOre:0,goldOre:0}})));}
 const INFINITE_RESOURCES=false;
 const INFINITE_TROOPS=true;
@@ -146,13 +147,17 @@ function tick(w){
    k.smithyQueue=k.smithyQueue.filter(task=>!task.done);
    for(const mine of (w.mines||[]).filter(m=>m.owner===k.id&&m.working)){
     const workers=mine.level*6,wage=workers;
-    if(capitalStock.gold<wage){mine.pausedForWages=true;continue;}
-    capitalStock.gold-=wage;mine.pausedForWages=false;
     mine.resources=mine.resources||{stone:0,ironOre:0,goldOre:0};
+    const capacity=mineStorageCapacity(mine.level),stored=mine.resources.stone+mine.resources.ironOre+mine.resources.goldOre;
+    if(stored>=capacity){mine.pausedForCapacity=true;continue;}
+    if(capitalStock.gold<wage){mine.pausedForWages=true;continue;}
+    capitalStock.gold-=wage;mine.pausedForWages=false;mine.pausedForCapacity=false;
     for(let worker=0;worker<workers;worker++){
+     const total=mine.resources.stone+mine.resources.ironOre+mine.resources.goldOre;
+     if(total>=capacity)break;
      if(Math.random()<0.70)mine.resources.stone++;
      else mine.resources.ironOre++;
-     if(Math.random()<0.05)mine.resources.goldOre++;
+     if(mine.resources.stone+mine.resources.ironOre+mine.resources.goldOre<capacity&&Math.random()<0.05)mine.resources.goldOre++;
     }
     mine.lastProductionDay=w.day;mine.lastWorkers=workers;mine.lastWage=wage;
    }
