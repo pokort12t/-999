@@ -5,8 +5,17 @@ const cityRegion={vald:"vald",vald2:"vald",vald3:"vald",elm:"elm",elm2:"elm",elm
 const costs={farm:{wood:50,stone:50,gold:50},livestock:{wood:45,stone:15},well:{wood:25,stone:15},lumber:{wood:30,stone:10},smithy:{wood:45,stone:30,iron:10},barracks:{wood:60,stone:50,iron:15},stable:{wood:55,stone:25}};
 const buildingNames={farm:"Ферма рослинництва",livestock:"Тваринницька ферма",well:"Колодязь",lumber:"Лісопилка",smithy:"Кузня",barracks:"Казарми",stable:"Кінниця"};
 const DAY_MS=3000;
-const MINE_REGIONS=["rav","nord","east"];
-const mineCoordinates={rav:[[112,43],[145,48],[181,42],[222,66],[107,91],[145,132],[193,151],[232,169]],nord:[[193,82],[229,88],[269,76],[310,92],[190,126],[229,163],[278,190],[322,207]],east:[[291,43],[329,49],[365,65],[407,78],[288,103],[327,133],[372,158],[421,173]]};
+const MINE_REGIONS=["vald","elm","rav","nord","grey","lorn","crown","arden"];
+const mineCoordinates={
+ vald:[[103,252],[111,248],[121,250],[128,256],[102,264],[110,270],[120,268],[128,274]],
+ elm:[[73,132],[81,128],[91,130],[98,136],[72,144],[80,150],[90,148],[98,154]],
+ rav:[[112,43],[145,48],[181,42],[222,66],[107,91],[145,132],[193,151],[232,169]],
+ nord:[[193,82],[229,88],[269,76],[310,92],[190,126],[229,163],[278,190],[322,207]],
+ grey:[[103,314],[111,310],[121,312],[128,318],[102,326],[110,332],[120,330],[128,336]],
+ lorn:[[198,267],[206,263],[216,265],[223,271],[197,279],[205,285],[215,283],[223,289]],
+ crown:[[294,247],[302,243],[312,245],[319,251],[293,259],[301,265],[311,263],[319,269]],
+ arden:[[227,212],[235,208],[245,210],[252,216],[226,224],[234,230],[244,228],[252,234]]
+};
 function createMines(){return MINE_REGIONS.flatMap(regionId=>mineCoordinates[regionId].map(([x,y],index)=>({id:regionId+"-mine-"+(index+1),regionId,x,y,owner:null,level:1,working:index<4})));}
 const INFINITE_RESOURCES=false;
 const INFINITE_TROOPS=true;
