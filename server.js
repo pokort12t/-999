@@ -133,7 +133,7 @@ function tick(w){
      }
     }
     stock.food+=(counts.livestock||0)*8;
-    stock.water+=(counts.well||0)*20;
+    stock.water+=(counts.well||0)*5000;
     stock.wood+=(counts.lumber||0)*8;
     const soldiers=(state.garrison.infantry||0)+(state.garrison.cavalry||0)+(state.garrison.archer||0);
     stock.bread=Math.max(0,stock.bread-soldiers*3);
